@@ -7,15 +7,26 @@
 
 namespace SprykerFeature\Yves\ProductExperienceManagement;
 
+use Spryker\Client\CompanyUser\CompanyUserClientInterface;
+use Spryker\Client\GlossaryStorage\GlossaryStorageClientInterface;
 use Spryker\Client\Locale\LocaleClientInterface;
 use Spryker\Client\ProductStorage\ProductStorageClientInterface;
 use Spryker\Client\Store\StoreClientInterface;
 use Spryker\Yves\Kernel\AbstractFactory;
 use SprykerFeature\Client\ProductExperienceManagement\ProductExperienceManagementClientInterface;
+use SprykerFeature\Yves\ProductExperienceManagement\Expander\QuickOrderItemExpander;
+use SprykerFeature\Yves\ProductExperienceManagement\Expander\QuickOrderItemExpanderInterface;
 use SprykerFeature\Yves\ProductExperienceManagement\Extractor\CartProductIdExtractor;
 use SprykerFeature\Yves\ProductExperienceManagement\Extractor\CartProductIdExtractorInterface;
+use SprykerFeature\Yves\ProductExperienceManagement\Reader\CustomerItemNumberReader;
+use SprykerFeature\Yves\ProductExperienceManagement\Reader\CustomerItemNumberReaderInterface;
 use SprykerFeature\Yves\ProductExperienceManagement\Reader\ProductAttributeReader;
 use SprykerFeature\Yves\ProductExperienceManagement\Reader\ProductAttributeReaderInterface;
+use SprykerFeature\Yves\ProductExperienceManagement\Translator\CustomerItemNumberErrorMessageTranslator;
+use SprykerFeature\Yves\ProductExperienceManagement\Translator\CustomerItemNumberErrorMessageTranslatorInterface;
+use SprykerFeature\Yves\ProductExperienceManagement\Writer\CustomerItemNumberWriter;
+use SprykerFeature\Yves\ProductExperienceManagement\Writer\CustomerItemNumberWriterInterface;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 class ProductExperienceManagementFactory extends AbstractFactory
 {
@@ -32,6 +43,19 @@ class ProductExperienceManagementFactory extends AbstractFactory
             $this->getLocaleClient(),
             $this->getStoreClient(),
         );
+    }
+
+    public function createCustomerItemNumberReader(): CustomerItemNumberReaderInterface
+    {
+        return new CustomerItemNumberReader(
+            $this->getCompanyUserClient(),
+            $this->getProductExperienceManagementClient(),
+        );
+    }
+
+    public function getCompanyUserClient(): CompanyUserClientInterface
+    {
+        return $this->getProvidedDependency(ProductExperienceManagementDependencyProvider::CLIENT_COMPANY_USER);
     }
 
     public function getProductStorageClient(): ProductStorageClientInterface
@@ -52,5 +76,41 @@ class ProductExperienceManagementFactory extends AbstractFactory
     public function getStoreClient(): StoreClientInterface
     {
         return $this->getProvidedDependency(ProductExperienceManagementDependencyProvider::CLIENT_STORE);
+    }
+
+    public function createQuickOrderItemExpander(): QuickOrderItemExpanderInterface
+    {
+        return new QuickOrderItemExpander(
+            $this->getCompanyUserClient(),
+            $this->getProductExperienceManagementClient(),
+            $this->getProductStorageClient(),
+            $this->getLocaleClient(),
+        );
+    }
+
+    public function createCustomerItemNumberWriter(): CustomerItemNumberWriterInterface
+    {
+        return new CustomerItemNumberWriter(
+            $this->getCompanyUserClient(),
+            $this->getProductExperienceManagementClient(),
+        );
+    }
+
+    public function createCustomerItemNumberErrorMessageTranslator(): CustomerItemNumberErrorMessageTranslatorInterface
+    {
+        return new CustomerItemNumberErrorMessageTranslator(
+            $this->getGlossaryStorageClient(),
+            $this->getLocaleClient(),
+        );
+    }
+
+    public function getGlossaryStorageClient(): GlossaryStorageClientInterface
+    {
+        return $this->getProvidedDependency(ProductExperienceManagementDependencyProvider::CLIENT_GLOSSARY_STORAGE);
+    }
+
+    public function getCsrfTokenManager(): CsrfTokenManagerInterface
+    {
+        return $this->getProvidedDependency(ProductExperienceManagementDependencyProvider::SERVICE_FORM_CSRF_PROVIDER);
     }
 }

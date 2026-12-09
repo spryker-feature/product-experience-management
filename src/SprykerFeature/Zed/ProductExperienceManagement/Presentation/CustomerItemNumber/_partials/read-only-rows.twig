@@ -1,0 +1,12 @@
+<dl class="row" data-qa="customer-item-number-read-only">
+    {% for customerItemNumberReadOnlyRow in customerItemNumberReadOnlyRows %}
+        <dt class="col-md-2">{{ customerItemNumberReadOnlyRow.label | trans }}</dt>
+        <dd class="col-md-10">
+            {% if customerItemNumberReadOnlyRow.url %}
+                <a href="{{ customerItemNumberReadOnlyRow.url }}" target="_blank" rel="noopener">{{ customerItemNumberReadOnlyRow.value }}</a>
+            {% else %}
+                {{ customerItemNumberReadOnlyRow.value }}
+            {% endif %}
+        </dd>
+    {% endfor %}
+</dl>

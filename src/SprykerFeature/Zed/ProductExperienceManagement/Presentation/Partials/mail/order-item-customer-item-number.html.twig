@@ -1,0 +1,4 @@
+{# @var orderItem \Generated\Shared\Transfer\ItemTransfer #}
+{%- if orderItem.customerItemNumber is not empty -%}
+<br />{{ 'Your item no.' | trans }}: {{ orderItem.customerItemNumber }}
+{%- endif -%}

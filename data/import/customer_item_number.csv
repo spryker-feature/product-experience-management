@@ -1,0 +1,23 @@
+owner,concrete_sku,customer_item_number
+acme_corporation,011_30775359,ACME-1001
+acme_corporation,012_25904598,ACME-1002
+acme_corporation,003_26138343,ACME-1003
+acme_corporation,004_30663302,ACME-1004
+acme_corporation,005_30663301,ACME-1005
+acme_corporation,006_30692993,ACME-1006
+acme_corporation,007_30691822,ACME-1007
+acme_corporation,008_30692992,ACME-1008
+acme_corporation,009_30692991,ACME-1009
+acme_corporation,010_30692994,ACME-1010
+acme_corporation,124_31623088,ACME-1011
+Ottom_ltd,011_30775359,OT-55-001
+Ottom_ltd,012_25904598,OT-55-002
+Ottom_ltd,003_26138343,ot-55-003
+Ottom_ltd,004_30663302,OT-55-004
+Ottom_ltd,005_30663301,Ot-55-005
+Ottom_ltd,006_30692993,OT-55-006/A
+Ottom_ltd,007_30691822,OT-55-007 (B)
+Ottom_ltd,008_30692992,OT-55-008
+Ottom_ltd,009_30692991,OT-55-009
+Ottom_ltd,010_30692994,OT-55-010
+Ottom_ltd,124_31623088,OT-55-011

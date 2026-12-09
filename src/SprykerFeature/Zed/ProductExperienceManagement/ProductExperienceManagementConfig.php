@@ -34,6 +34,15 @@ class ProductExperienceManagementConfig extends AbstractBundleConfig
 
     /**
      * Specification:
+     * - Defines the maximum number of customer item numbers one owner can have.
+     * - Fallback for the Back Office setting `catalog:customer_item_numbers:limits:max_item_numbers_per_owner`, used until `configuration:sync` loaded the schema.
+     */
+    protected const int CUSTOMER_ITEM_NUMBER_LIMIT_PER_OWNER = 20000;
+
+    protected const string CONFIGURATION_KEY_CATALOG_CUSTOMER_ITEM_NUMBERS_LIMITS_MAX_ITEM_NUMBERS_PER_OWNER = 'catalog:customer_item_numbers:limits:max_item_numbers_per_owner';
+
+    /**
+     * Specification:
      * - Returns the product status values accepted for concrete product rows during CSV import.
      * - Abstract product approval statuses are not accepted for concrete product rows.
      *
@@ -99,5 +108,44 @@ class ProductExperienceManagementConfig extends AbstractBundleConfig
     public function getDefaultVisibilityTypes(): array
     {
         return $this->getSharedConfig()->getDefaultVisibilityTypes();
+    }
+
+    /**
+     * Specification:
+     * - Returns the owner level of customer item numbers from the shared module config.
+     *
+     * @api
+     */
+    public function getCustomerItemNumberOwnerLevel(): string
+    {
+        return $this->getSharedConfig()->getCustomerItemNumberOwnerLevel();
+    }
+
+    /**
+     * Specification:
+     * - Returns the max. number of customer item numbers that one owner can have.
+     * - A create above the limit fails. An update of an existing customer item number does not count.
+     * - Configurable in the Back Office under (`catalog:customer_item_numbers:limits:max_item_numbers_per_owner`, default 20000).
+     *
+     * @api
+     */
+    public function getCustomerItemNumberLimitPerOwner(): int
+    {
+        return (int)$this->getModuleConfig(
+            static::CONFIGURATION_KEY_CATALOG_CUSTOMER_ITEM_NUMBERS_LIMITS_MAX_ITEM_NUMBERS_PER_OWNER,
+            static::CUSTOMER_ITEM_NUMBER_LIMIT_PER_OWNER,
+        );
+    }
+
+    /**
+     * Specification:
+     * - Returns the queue pool of the customer item number search and owner flag synchronization.
+     * - The tables have no store column, so `sync:data` needs a pool to send the messages to every store.
+     *
+     * @api
+     */
+    public function getCustomerItemNumberSynchronizationPoolName(): ?string
+    {
+        return 'synchronizationPool';
     }
 }

@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../../../../Spryker/Configuration/resources/configuration/configuration-schema-v1.json
+features:
+    - key: catalog
+      name: Catalog
+      description: Catalog-related configuration.
+      enabled: true
+      order: 0
+      tabs:
+          - key: customer_item_numbers
+            name: Customer Item Numbers
+            description: The product numbers a B2B buyer uses next to the seller SKU.
+            enabled: true
+            order: 10
+            groups:
+                - key: limits
+                  name: Limits
+                  description: How many item numbers one owner can have.
+                  enabled: true
+                  order: 0
+                  scopes:
+                      - global
+                  settings:
+                      - key: max_item_numbers_per_owner
+                        name: Item Numbers per Owner
+                        description: Maximum number of item numbers one owner can have. An owner is a company, a company business unit or a customer, depending on the configured owner level. Creating a number above this limit fails with an error in the Storefront, the Back Office and the data import. Changing an existing number stays possible and does not count against the limit.
+                        placeholder: Enter the number of item numbers
+                        type: integer
+                        default_value: 20000
+                        enabled: true
+                        secret: false
+                        storefront: false
+                        order: 0
+                        scopes:
+                            - global
+                        constraints:
+                            - type: required
+                              message: Item numbers per owner is required
+                            - type: min
+                              message: Must be at least 1
+                              options: { min: 1 }

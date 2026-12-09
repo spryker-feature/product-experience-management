@@ -1,0 +1,96 @@
+@use 'sass:map';
+@use 'sass:meta';
+
+@mixin shop-ui-customer-item-number-form($name: '.customer-item-number-form') {
+    #{$name} {
+        @if meta.mixin-exists(shop-ui-customer-item-number-form-base-hook) {
+            @include shop-ui-customer-item-number-form-base-hook;
+        }
+        display: block;
+        margin-top: map.get($setting-spacing, 'small');
+
+        &__display {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: map.get($setting-spacing, 'small');
+
+            .customer-item-number {
+                display: contents;
+            }
+        }
+
+        &__actions {
+            display: inline-flex;
+            align-items: center;
+            gap: map.get($setting-spacing, 'small');
+            margin-left: auto;
+        }
+
+        &__suggest {
+            display: inline-flex;
+            align-items: center;
+            gap: map.get($setting-spacing, 'small');
+        }
+
+        &__edit-button {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            padding: map.get($setting-spacing, 'small');
+            border: 0;
+            background: none;
+            color: $setting-color-main;
+            line-height: 1;
+            cursor: pointer;
+
+            &:hover,
+            &:focus-visible {
+                color: $setting-color-alt;
+            }
+        }
+
+        &__form {
+            padding: map.get($setting-spacing, 'small');
+            border: 1px solid $setting-color-lighter;
+        }
+
+        &__label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: map.get($setting-spacing, 'small');
+        }
+
+        &__fields {
+            display: flex;
+            gap: map.get($setting-spacing, 'small');
+        }
+
+        &__input {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        &__button {
+            flex: 0 0 auto;
+        }
+
+        &__error,
+        &__delete-error {
+            color: map.get($setting-color-actions, 'alert');
+            margin-top: map.get($setting-spacing, 'small');
+        }
+
+        &__success {
+            color: map.get($setting-color-actions, 'success');
+            margin-top: map.get($setting-spacing, 'small');
+        }
+
+        &__hint {
+            margin-top: map.get($setting-spacing, 'small');
+            margin-bottom: 0;
+        }
+
+        @content;
+    }
+}

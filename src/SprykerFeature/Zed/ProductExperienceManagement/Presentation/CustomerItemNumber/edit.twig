@@ -1,0 +1,23 @@
+{% extends '@Gui/Layout/layout.twig' %}
+
+{% set widget_title = 'Edit item number' | trans %}
+
+{% block head_title -%}
+    {{ widget_title }}
+{%- endblock %}
+
+{% block section_title %}{{ widget_title }}{% endblock %}
+
+{% block action %}
+    {{ backActionButton('/product-experience-management/customer-item-number', 'Back to list' | trans) }}
+{% endblock %}
+
+{% block content %}
+    {% embed '@Gui/Partials/widget.twig' with { widget_title: 'Customer item number' | trans } %}
+        {% block widget_content %}
+            {% include '@ProductExperienceManagement/CustomerItemNumber/_partials/read-only-rows.twig' %}
+
+            {% include '@ProductExperienceManagement/CustomerItemNumber/_partials/form.twig' %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

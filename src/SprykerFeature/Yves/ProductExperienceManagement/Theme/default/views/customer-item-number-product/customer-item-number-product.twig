@@ -1,0 +1,36 @@
+{% extends template('widget') %}
+
+{% define data = {
+    customerItemNumber: _widget.customerItemNumber | default(null),
+    idProductConcrete: _widget.idProductConcrete | default(null),
+    isCompanyUser: _widget.isCompanyUser | default(false),
+    csrfTokenId: _widget.csrfTokenId | default(null),
+    isVisible: _widget.customerItemNumber is not empty or (_widget.isCompanyUser | default(false) and _widget.idProductConcrete is not empty),
+} %}
+
+{% block body %}
+    {% if data.isCompanyUser and can('ManageCustomerItemNumbersPermissionPlugin') %}
+        {% block form %}
+            {% set formData = {
+                idProductConcrete: data.idProductConcrete,
+                customerItemNumber: data.customerItemNumber,
+            } %}
+
+            {% if data.csrfTokenId is not empty %}
+                {% set formData = formData | merge({ csrfTokenId: data.csrfTokenId }) %}
+            {% endif %}
+
+            {% include molecule('customer-item-number-form', 'ProductExperienceManagement') with {
+                data: formData,
+            } only %}
+        {% endblock %}
+    {% elseif data.customerItemNumber is not empty %}
+        {% block badge %}
+            {% include molecule('customer-item-number', 'ProductExperienceManagement') ignore missing with {
+                data: {
+                    customerItemNumber: data.customerItemNumber,
+                },
+            } only %}
+        {% endblock %}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,1 @@
+Item number of the company user for the selected product concrete on the product detail page. It shows the item number badge with an "Edit" link, or a "Suggest your item no." link when no number exists. The link opens a form that saves with AJAX to `customer-item-number/save` and shows the errors under the field.

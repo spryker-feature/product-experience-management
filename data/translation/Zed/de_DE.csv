@@ -2,3 +2,66 @@
 "Display At","Anzeigen bei"
 Key,Schlüssel
 Value,Wert
+"You can save max. %limit% item numbers.","Sie können max. %limit% Kundenartikelnummern speichern."
+"This item number is already used for another product.","Diese Kundenartikelnummer ist bereits einem anderen Produkt zugeordnet."
+"This product already has an item number.","Dieses Produkt hat bereits eine Kundenartikelnummer."
+"Enter an item number.","Geben Sie eine Kundenartikelnummer ein."
+"The item number can have max. %max% characters.","Die Kundenartikelnummer darf max. %max% Zeichen haben."
+"The item number contains characters that are not allowed.","Die Kundenartikelnummer enthält unzulässige Zeichen."
+"Product not found.","Produkt nicht gefunden."
+"Owner not found.","Inhaber nicht gefunden."
+"Owner level is not supported.","Die Inhaberebene wird nicht unterstützt."
+"Item number not found.","Kundenartikelnummer nicht gefunden."
+"You are not allowed to manage item numbers.","Sie dürfen keine Kundenartikelnummern verwalten."
+"Your item no.",Kundenartikelnr.
+"Customer Item Numbers",Kundenartikelnummern
+"List of Customer Item Numbers","Liste der Kundenartikelnummern"
+"Customer item number",Kundenartikelnummer
+"Product SKU",Produkt-SKU
+Status,Status
+Updated,Geändert
+Active,Aktiv
+Inactive,Inaktiv
+Source,Quelle
+"Updated by","Geändert von"
+Import,Import
+"Back Office","Back Office"
+Storefront,Storefront
+Company,Unternehmen
+"Business unit",Geschäftseinheit
+Customer,Kunde
+Actions,Aktionen
+Edit,Bearbeiten
+Activate,Aktivieren
+Deactivate,Deaktivieren
+"The form is no longer valid. Open the page again and retry.","Das Formular ist nicht mehr gültig. Öffnen Sie die Seite erneut und versuchen Sie es noch einmal."
+"The item number is now active.","Die Kundenartikelnummer ist jetzt aktiv."
+"The item number is now inactive.","Die Kundenartikelnummer ist jetzt inaktiv."
+"The item number to change was not named.","Die zu ändernde Kundenartikelnummer wurde nicht angegeben."
+"All statuses","Alle Status"
+"Apply filters","Filter anwenden"
+"Reset filters","Filter zurücksetzen"
+"All sources","Alle Quellen"
+"All companies","Alle Unternehmen"
+"All business units","Alle Geschäftseinheiten"
+"Add item number","Kundenartikelnummer hinzufügen"
+"Back to list","Zurück zur Liste"
+Product,Produkt
+Save,Speichern
+Cancel,Abbrechen
+"Select a company","Unternehmen auswählen"
+"Select a business unit","Geschäftseinheit auswählen"
+"Select a customer","Kunde auswählen"
+"Search by product name or SKU","Nach Produktname oder SKU suchen"
+"Select a company.","Wählen Sie ein Unternehmen aus."
+"Select a business unit.","Wählen Sie eine Geschäftseinheit aus."
+"Select a customer.","Wählen Sie einen Kunden aus."
+"Select a product.","Wählen Sie ein Produkt aus."
+"The item number was created.","Die Kundenartikelnummer wurde erstellt."
+"Edit item number","Kundenartikelnummer bearbeiten"
+"The item number was updated.","Die Kundenartikelnummer wurde aktualisiert."
+"The product already had the item number %previousItemNumber%. The record was updated.","Das Produkt hatte bereits die Kundenartikelnummer %previousItemNumber%. Der Eintrag wurde aktualisiert."
+"%owner% already uses %replacedItemNumber% for this product. Saving changes it to %itemNumber%.","%owner% verwendet für dieses Produkt bereits %replacedItemNumber%. Beim Speichern wird daraus %itemNumber%."
+"Save and add another","Speichern und weitere hinzufügen"
+"The filter is no longer valid. Open the page again and set it anew.","Der Filter ist nicht mehr gültig. Öffnen Sie die Seite erneut und setzen Sie ihn neu."
+"%owner% already uses %replacedItemNumber% for this product.","%owner% verwendet für dieses Produkt bereits %replacedItemNumber%."

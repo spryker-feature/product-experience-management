@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<database xmlns="spryker:schema-01" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="zed" xsi:schemaLocation="spryker:schema-01 https://static.spryker.com/schema-01.xsd" namespace="Orm\Zed\ProductExperienceManagement\Persistence" package="src.Orm.Zed.ProductExperienceManagement.Persistence">
+
+    <table name="spy_customer_item_number_search" identifierQuoting="true">
+        <column name="id_customer_item_number_search" type="BIGINT" autoIncrement="true" primaryKey="true"/>
+        <column name="fk_customer_item_number" type="INTEGER" required="true"/>
+
+        <id-method-parameter value="spy_customer_item_number_search_pk_seq"/>
+
+        <index name="spy_customer_item_number_search-fk_customer_item_number">
+            <index-column name="fk_customer_item_number"/>
+        </index>
+
+        <behavior name="synchronization">
+            <parameter name="resource" value="customer_item_number"/>
+            <parameter name="key_suffix_column" value="key_suffix"/>
+            <parameter name="queue_group" value="sync.search.customer_item_number"/>
+            <parameter name="queue_pool" value="synchronizationPool"/>
+            <parameter name="params" value="{&quot;type&quot;:&quot;customer_item_number&quot;}"/>
+        </behavior>
+    </table>
+</database>

@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+<database xmlns="spryker:schema-01" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="zed" xsi:schemaLocation="spryker:schema-01 https://static.spryker.com/schema-01.xsd" namespace="Orm\Zed\ProductExperienceManagement\Persistence" package="src.Orm.Zed.ProductExperienceManagement.Persistence">
+
+    <table name="spy_customer_item_number" identifierQuoting="true">
+        <column name="id_customer_item_number" type="INTEGER" autoIncrement="true" primaryKey="true"/>
+        <column name="fk_company" type="INTEGER" required="true"/>
+        <column name="fk_company_business_unit" type="INTEGER" required="false"/>
+        <column name="fk_customer" type="INTEGER" required="false"/>
+        <column name="owner_key" type="VARCHAR" size="64" required="true" description="Owner of the mapping by the configured level: c{idCompany}, bu{idCompanyBusinessUnit} or c{idCompany}-cu{idCustomer}."/>
+        <column name="fk_product" type="INTEGER" required="true"/>
+        <column name="item_number" type="VARCHAR" size="255" required="true" description="The customer item number as entered, trimmed. Always keeps the last value, also when the row is inactive. Unique among the active rows of an owner. The writer checks it case-insensitively."/>
+        <column name="is_active" type="BOOLEAN" required="true" defaultValue="true" description="TRUE = active, FALSE = inactive. The number is unique among the active rows of an owner. The writer checks it, the database does not."/>
+        <column name="source" type="VARCHAR" size="32" required="true" defaultValue="import" description="Origin of the last write: import, back_office or storefront."/>
+        <column name="updated_by" type="VARCHAR" size="255" required="false" description="User name of the last change. Empty if the source is import."/>
+        <column name="uuid" type="VARCHAR" size="255" required="false" description="A Universally Unique Identifier for an entity."/>
+        <column name="updated_at" type="TIMESTAMP" description="The timestamp when an entity was last changed. Declared here so the index below can name it, and added by the timestampable behavior otherwise."/>
+
+        <id-method-parameter value="spy_customer_item_number_pk_seq"/>
+
+        <unique name="spy_customer_item_number-uuid">
+            <unique-column name="uuid"/>
+        </unique>
+
+        <unique name="spy_customer_item_number-unique-owner_key-fk_product">
+            <unique-column name="owner_key"/>
+            <unique-column name="fk_product"/>
+        </unique>
+
+        <index name="spy_customer_item_number-owner_key-item_number-is_active">
+            <index-column name="owner_key"/>
+            <index-column name="item_number"/>
+            <index-column name="is_active"/>
+        </index>
+
+        <!-- The Back Office list sorts on updated_at by default, so every page load of that table orders the
+             whole result set by this column. -->
+        <index name="spy_customer_item_number-updated_at">
+            <index-column name="updated_at"/>
+        </index>
+
+        <index name="spy_customer_item_number-fk_company">
+            <index-column name="fk_company"/>
+        </index>
+
+        <index name="spy_customer_item_number-fk_company_business_unit">
+            <index-column name="fk_company_business_unit"/>
+        </index>
+
+        <index name="spy_customer_item_number-fk_customer">
+            <index-column name="fk_customer"/>
+        </index>
+
+        <index name="spy_customer_item_number-fk_product">
+            <index-column name="fk_product"/>
+        </index>
+
+        <foreign-key name="spy_customer_item_number-fk_company" foreignTable="spy_company" onDelete="CASCADE" onUpdate="CASCADE">
+            <reference local="fk_company" foreign="id_company"/>
+        </foreign-key>
+
+        <foreign-key name="spy_customer_item_number-fk_company_business_unit" foreignTable="spy_company_business_unit" onDelete="CASCADE" onUpdate="CASCADE">
+            <reference local="fk_company_business_unit" foreign="id_company_business_unit"/>
+        </foreign-key>
+
+        <foreign-key name="spy_customer_item_number-fk_customer" foreignTable="spy_customer" onDelete="CASCADE" onUpdate="CASCADE">
+            <reference local="fk_customer" foreign="id_customer"/>
+        </foreign-key>
+
+        <foreign-key name="spy_customer_item_number-fk_product" foreignTable="spy_product" onDelete="CASCADE" onUpdate="CASCADE">
+            <reference local="fk_product" foreign="id_product"/>
+        </foreign-key>
+
+        <behavior name="timestampable"/>
+
+        <behavior name="uuid">
+            <parameter name="key_columns" value="id_customer_item_number"/>
+        </behavior>
+
+        <behavior name="event">
+            <parameter name="spy_customer_item_number_all" column="*"/>
+            <parameter name="spy_customer_item_number_owner_key" column="owner_key" keep-additional="true"/>
+        </behavior>
+    </table>
+</database>

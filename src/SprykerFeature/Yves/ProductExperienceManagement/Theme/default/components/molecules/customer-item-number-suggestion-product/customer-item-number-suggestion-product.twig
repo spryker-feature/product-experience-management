@@ -1,0 +1,29 @@
+{% extends model('component') %}
+
+{% define config = {
+    name: 'customer-item-number-suggestion-product',
+    tag: 'span',
+} %}
+
+{% define data = {
+    customerItemNumber: null,
+} %}
+
+{% block component %}
+    {% if data.customerItemNumber is not empty %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    {% set itemNumber = data.customerItemNumber.item_number %}
+    {% set matchedLength = data.customerItemNumber.matched_length %}
+
+    <span class="text-secondary" {{ qa('customer-item-number-suggestion-product') }}>
+        <br>
+        {{ 'product_experience_management.customer_item_number.label' | trans }}:
+        <span {{ qa('customer-item-number-suggestion-item-number') }}>{% if matchedLength > 0 %}<mark>{{ itemNumber | slice(0, matchedLength) }}</mark>{% endif %}{{ itemNumber | slice(matchedLength) }}</span>
+        <br>
+        {{ 'product.attribute.sku' | trans }}: <span {{ qa('customer-item-number-suggestion-sku') }}>{{ data.customerItemNumber.sku }}</span>
+    </span>
+{% endblock %}

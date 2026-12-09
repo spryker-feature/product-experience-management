@@ -1,0 +1,23 @@
+{% extends model('component') %}
+
+{% define config = {
+    name: 'customer-item-number-quick-order-item',
+} %}
+
+{% define data = {
+    customerItemNumber: null,
+} %}
+
+{% block component %}
+    {% if data.customerItemNumber is not empty %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <div class="text-small" {{ qa('customer-item-number-quick-order-item') }}>
+        <span class="text-success" aria-hidden="true">&#10003;</span>
+        <span class="text-secondary">{{ 'product_experience_management.customer_item_number.label' | trans }}</span>
+        <strong {{ qa('customer-item-number-quick-order-item-number') }}>{{ data.customerItemNumber }}</strong>
+    </div>
+{% endblock %}

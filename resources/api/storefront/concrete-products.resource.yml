@@ -1,0 +1,14 @@
+resource:
+    name: ConcreteProducts
+    shortName: concrete-products
+
+    properties:
+        customerItemNumber:
+            type: string
+            writable: false
+            readable: true
+            required: false
+            responseOptional: true
+            description: 'Item number of the buyer for this concrete product. The owner is the company, business unit or customer of the company user of the access token. Not returned for guests, for a customer without a company user and for a concrete product without an item number.'
+            openapiContext:
+                example: 'ACME-1001'

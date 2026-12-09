@@ -1,0 +1,5 @@
+{# @var orderItem \Generated\Shared\Transfer\ItemTransfer #}
+{# Twig drops the first newline after a tag, so the line break before the value is written explicitly. #}
+{%- if orderItem.customerItemNumber is not empty -%}
+{{ "\n" }}        {{ 'Your item no.' | trans }}: {{ orderItem.customerItemNumber }}
+{%- endif -%}

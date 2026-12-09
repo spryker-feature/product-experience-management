@@ -1,4 +1,8 @@
 {
+    "include": {
+        "spryker/company-business-unit-gui": "The suggest controller is used in the Customer Item Numbers in the Back Office.",
+        "spryker/company-gui": "The suggest controller is used in the Customer Item Numbers in the Back Office."
+    },
     "exclude": {
         "spryker-feature/self-service-portal": "Optional dependency — classes are guarded with class_exists() at runtime. Install spryker-feature/self-service-portal to enable product class and shipment type import/export."
     }

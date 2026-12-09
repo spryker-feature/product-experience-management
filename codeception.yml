@@ -2,6 +2,9 @@ namespace: ProductExperienceManagement
 include:
     - tests/SprykerFeatureTest/Zed/ProductExperienceManagement
     - tests/SprykerFeatureTest/Client/ProductExperienceManagement
+    - tests/SprykerFeatureTest/Service/ProductExperienceManagement
+    - tests/SprykerFeatureTest/Yves/ProductExperienceManagement
+    - tests/SprykerFeatureTest/Glue/ProductExperienceManagement
 paths:
     tests: tests
     output: tests/_output

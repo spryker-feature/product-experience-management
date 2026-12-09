@@ -9,6 +9,11 @@ declare(strict_types=1);
 
 namespace SprykerFeature\Zed\ProductExperienceManagement\Business;
 
+use Generated\Shared\Transfer\CustomerItemNumberCollectionDeleteRequestTransfer;
+use Generated\Shared\Transfer\CustomerItemNumberCollectionRequestTransfer;
+use Generated\Shared\Transfer\CustomerItemNumberCollectionResponseTransfer;
+use Generated\Shared\Transfer\CustomerItemNumberCollectionTransfer;
+use Generated\Shared\Transfer\CustomerItemNumberCriteriaTransfer;
 use Spryker\Zed\Kernel\Business\AbstractFacade;
 
 /**
@@ -30,5 +35,44 @@ class ProductExperienceManagementFacade extends AbstractFacade implements Produc
         return $this->getFactory()
             ->getConfig()
             ->getAvailableVisibilityTypes();
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function getCustomerItemNumberCollection(
+        CustomerItemNumberCriteriaTransfer $customerItemNumberCriteriaTransfer,
+    ): CustomerItemNumberCollectionTransfer {
+        return $this->getFactory()
+            ->createCustomerItemNumberReader()
+            ->getCustomerItemNumberCollection($customerItemNumberCriteriaTransfer);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function deleteCustomerItemNumberCollection(
+        CustomerItemNumberCollectionDeleteRequestTransfer $customerItemNumberCollectionDeleteRequestTransfer,
+    ): CustomerItemNumberCollectionResponseTransfer {
+        return $this->getFactory()
+            ->createCustomerItemNumberDeleter()
+            ->deleteCustomerItemNumberCollection($customerItemNumberCollectionDeleteRequestTransfer);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function saveCustomerItemNumberCollection(
+        CustomerItemNumberCollectionRequestTransfer $customerItemNumberCollectionRequestTransfer,
+    ): CustomerItemNumberCollectionResponseTransfer {
+        return $this->getFactory()
+            ->createCustomerItemNumberSaver()
+            ->saveCustomerItemNumberCollection($customerItemNumberCollectionRequestTransfer);
     }
 }

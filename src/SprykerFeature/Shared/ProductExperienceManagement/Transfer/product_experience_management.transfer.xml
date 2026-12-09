@@ -59,6 +59,8 @@
         <property name="limit" type="int"/>
         <property name="offset" type="int"/>
         <property name="nbResults" type="int"/>
+        <property name="page" type="int"/>
+        <property name="maxPerPage" type="int"/>
     </transfer>
 
     <transfer name="ProductAttributeStorageCriteria" strict="true">
@@ -73,6 +75,8 @@
         <property name="reference" type="string"/>
         <property name="data" type="string"/>
         <property name="key" type="string"/>
+        <property name="store" type="string"/>
+        <property name="locale" type="string"/>
     </transfer>
 
     <transfer name="Filter">
@@ -83,15 +87,42 @@
 
     <transfer name="EventEntity">
         <property name="id" type="int"/>
+        <property name="additionalValues" type="array" singular="additionalValue"/>
     </transfer>
 
     <transfer name="Quote">
         <property name="items" type="Item[]" singular="item"/>
+        <property name="customer" type="Customer"/>
     </transfer>
 
     <transfer name="Item">
         <property name="idProductAbstract" type="int"/>
         <property name="id" type="int"/>
+        <property name="idSalesOrderItem" type="int"/>
+        <property name="customerItemNumber" type="string" strict="true"/>
+    </transfer>
+
+    <transfer name="SaveOrder">
+        <property name="idSalesOrder" type="int"/>
+    </transfer>
+
+    <transfer name="FilterField">
+        <property name="type" type="string"/>
+        <property name="value" type="string"/>
+    </transfer>
+
+    <transfer name="QueryJoinCollection">
+        <property name="queryJoins" type="QueryJoin[]" singular="queryJoin"/>
+    </transfer>
+
+    <transfer name="QueryJoin">
+        <property name="relation" type="string"/>
+        <property name="whereConditions" type="QueryWhereCondition[]" singular="queryWhereCondition"/>
+    </transfer>
+
+    <transfer name="QueryWhereCondition">
+        <property name="column" type="string"/>
+        <property name="value" type="string"/>
     </transfer>
 
     <transfer name="ProductAttributeTableCriteria" strict="true">
@@ -112,9 +143,13 @@
 
     <transfer name="Error">
         <property name="message" type="string"/>
+        <property name="entityIdentifier" type="string"/>
+        <property name="parameters" type="array" singular="parameter"/>
     </transfer>
 
     <transfer name="Sort">
+        <property name="field" type="string"/>
+        <property name="isAscending" type="bool"/>
     </transfer>
 
     <transfer name="Store">
@@ -194,6 +229,8 @@
     </transfer>
 
     <transfer name="ProductConcrete">
+        <property name="customerItemNumber" type="string" description="Customer item number of the owner of the current company user. Set only for storefront display." strict="true"/>
+        <property name="idProductConcrete" type="int"/>
         <property name="validFrom" type="string"/>
         <property name="validTo" type="string"/>
         <property name="productBundle" type="ProductBundle"/>
@@ -209,6 +246,7 @@
         <property name="stocks" type="StockProduct[]" singular="stock"/>
         <property name="superAttributeValues" type="array" singular="superAttributeValue" associative="true" strict="true"/>
         <property name="fkProductAbstract" type="int"/>
+        <property name="name" type="string"/>
     </transfer>
 
     <transfer name="StoreRelation">
@@ -313,6 +351,194 @@
         <property name="locale" type="Locale"/>
         <property name="name" type="string"/>
         <property name="url" type="string"/>
+    </transfer>
+
+    <!-- Customer item number -->
+    <transfer name="CustomerItemNumber" strict="true">
+        <property name="idCustomerItemNumber" type="int"/>
+        <property name="ownerKey" type="string"/>
+        <property name="idCompany" type="int"/>
+        <property name="idCompanyBusinessUnit" type="int"/>
+        <property name="idCustomer" type="int"/>
+        <property name="idProductConcrete" type="int"/>
+        <property name="idProductAbstract" type="int"/>
+        <property name="sku" type="string"/>
+        <property name="itemNumber" type="string"/>
+        <property name="isActive" type="bool"/>
+        <property name="source" type="string" description="import, back_office or storefront."/>
+        <property name="updatedBy" type="string" description="User name of the last change. Empty if the source is import."/>
+        <property name="createdAt" type="string"/>
+        <property name="updatedAt" type="string"/>
+        <property name="uuid" type="string"/>
+    </transfer>
+
+    <transfer name="CustomerItemNumberCollection" strict="true">
+        <property name="customerItemNumbers" type="CustomerItemNumber[]" singular="customerItemNumber"/>
+        <property name="pagination" type="Pagination"/>
+    </transfer>
+
+    <transfer name="CustomerItemNumberCriteria" strict="true">
+        <property name="customerItemNumberConditions" type="CustomerItemNumberConditions"/>
+        <property name="sortCollection" type="Sort[]" singular="sort"/>
+        <property name="pagination" type="Pagination"/>
+    </transfer>
+
+    <transfer name="CustomerItemNumberConditions" strict="true">
+        <property name="customerItemNumberIds" type="int[]" singular="idCustomerItemNumber"/>
+        <property name="ownerKeys" type="string[]" singular="ownerKey"/>
+        <property name="companyIds" type="int[]" singular="idCompany"/>
+        <property name="productConcreteIds" type="int[]" singular="idProductConcrete"/>
+        <property name="skus" type="string[]" singular="sku"/>
+        <property name="itemNumbers" type="string[]" singular="itemNumber"/>
+        <property name="isActive" type="bool" description="Status filter. Null: both statuses."/>
+        <property name="sources" type="string[]" singular="source"/>
+        <property name="businessUnitIds" type="int[]" singular="idCompanyBusinessUnit"/>
+        <property name="customerIds" type="int[]" singular="idCustomer"/>
+        <property name="idCompanyUser" type="int"/>
+        <property name="companyUser" type="CompanyUser" description="Company user of the authenticated storefront caller. Only the Client reads it: Yves sets it from the session, Glue from the access token."/>
+        <property name="storeName" type="string" description="Store of the search index that the Client reads. Empty: the current store."/>
+    </transfer>
+
+    <transfer name="CustomerItemNumberCollectionRequest" strict="true">
+        <property name="customerItemNumbers" type="CustomerItemNumber[]" singular="customerItemNumber"/>
+        <property name="isTransactional" type="bool"/>
+        <property name="idCompanyUser" type="int"/>
+    </transfer>
+
+    <transfer name="CustomerItemNumberCollectionResponse" strict="true">
+        <property name="customerItemNumbers" type="CustomerItemNumber[]" singular="customerItemNumber"/>
+        <property name="errors" type="Error[]" singular="error"/>
+    </transfer>
+
+    <transfer name="CustomerItemNumberCollectionDeleteRequest" strict="true">
+        <property name="customerItemNumberIds" type="int[]" singular="idCustomerItemNumber"/>
+        <property name="productConcreteIds" type="int[]" singular="idProductConcrete"/>
+        <property name="isTransactional" type="bool"/>
+        <property name="idCompanyUser" type="int"/>
+    </transfer>
+
+    <transfer name="CustomerItemNumberSearch" strict="true">
+        <property name="idCustomerItemNumber" type="int"/>
+        <property name="ownerKey" type="string"/>
+        <property name="keySuffix" type="string"/>
+        <property name="key" type="string"/>
+        <property name="data" type="array" singular="dataItem" associative="true"/>
+    </transfer>
+
+    <transfer name="CustomerItemNumberOwner" strict="true">
+        <property name="idCompany" type="int"/>
+        <property name="idCompanyBusinessUnit" type="int"/>
+        <property name="idCustomer" type="int"/>
+        <property name="ownerKey" type="string"/>
+    </transfer>
+
+    <transfer name="ErrorCollection" strict="true">
+        <property name="errors" type="Error[]" singular="error"/>
+    </transfer>
+
+    <transfer name="DataImporterConfiguration">
+    </transfer>
+
+    <transfer name="DataImporterDataSourceConfiguration">
+        <property name="importType" type="string"/>
+        <property name="fileName" type="string"/>
+        <property name="moduleName" type="string"/>
+        <property name="directory" type="string"/>
+    </transfer>
+
+    <transfer name="DataImporterReport">
+    </transfer>
+
+    <transfer name="CompanyUser">
+        <property name="idCompanyUser" type="int"/>
+        <property name="fkCompany" type="int"/>
+        <property name="fkCompanyBusinessUnit" type="int"/>
+        <property name="fkCustomer" type="int"/>
+        <property name="isActive" type="bool"/>
+        <property name="customer" type="Customer"/>
+    </transfer>
+
+    <transfer name="Customer">
+        <property name="idCustomer" type="int"/>
+        <property name="companyUserTransfer" type="CompanyUser" description="A data transfer object for a company user."/>
+        <property name="firstName" type="string"/>
+        <property name="lastName" type="string"/>
+        <property name="email" type="string"/>
+    </transfer>
+
+    <transfer name="SearchContext">
+        <property name="sourceIdentifier" type="string"/>
+        <property name="storeName" type="string"/>
+    </transfer>
+
+    <transfer name="ProductConcretePageSearch">
+        <property name="customerItemNumber" type="string" description="Customer item number of the owner of the current company user that matched the search text." strict="true"/>
+        <property name="fkProduct" type="int"/>
+        <property name="fkProductAbstract" type="int"/>
+        <property name="sku" type="string"/>
+    </transfer>
+
+    <transfer name="ProductConcreteCriteriaFilter">
+        <property name="searchString" type="string"/>
+        <property name="limit" type="int"/>
+    </transfer>
+
+    <transfer name="ProductView">
+        <property name="idProductConcrete" type="int"/>
+        <property name="idProductAbstract" type="int"/>
+        <property name="sku" type="string"/>
+    </transfer>
+
+    <transfer name="QuickOrderItem">
+        <property name="sku" type="string"/>
+        <property name="quantity" type="int"/>
+    </transfer>
+
+    <transfer name="ConcreteProductsRestAttributes">
+        <property name="customerItemNumber" type="string" description="Customer item number of the owner (company, business unit or customer) of the access token. Set by a bulk expander plugin." strict="true"/>
+    </transfer>
+
+    <transfer name="CompanyUserCollection">
+        <property name="companyUsers" type="CompanyUser[]" singular="companyUser"/>
+    </transfer>
+
+    <transfer name="CompanyUserCriteriaFilter">
+        <property name="idCompany" type="int"/>
+        <property name="isActive" type="bool"/>
+        <property name="filter" type="Filter"/>
+        <property name="searchTerm" type="string" strict="true"/>
+    </transfer>
+
+    <transfer name="User">
+        <property name="firstName" type="string"/>
+        <property name="lastName" type="string"/>
+        <property name="username" type="string"/>
+    </transfer>
+
+    <transfer name="Company">
+        <property name="name" type="string"/>
+        <property name="idCompany" type="int"/>
+    </transfer>
+
+    <transfer name="CompanyBusinessUnit">
+        <property name="name" type="string"/>
+        <property name="idCompanyBusinessUnit" type="int"/>
+    </transfer>
+
+    <transfer name="CompanyCriteriaFilter">
+        <property name="companyIds" type="int[]" singular="companyId"/>
+    </transfer>
+
+    <transfer name="CompanyCollection">
+        <property name="companies" type="Company[]" singular="company"/>
+    </transfer>
+
+    <transfer name="CompanyBusinessUnitCriteriaFilter">
+        <property name="companyBusinessUnitIds" type="array" singular="companyBusinessUnitIds"/>
+    </transfer>
+
+    <transfer name="CompanyBusinessUnitCollection">
+        <property name="companyBusinessUnits" type="CompanyBusinessUnit[]" singular="companyBusinessUnit"/>
     </transfer>
 
 </transfers>

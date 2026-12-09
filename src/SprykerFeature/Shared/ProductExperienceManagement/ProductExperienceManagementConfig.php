@@ -16,8 +16,6 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
      * - Defines the resource name used for product attribute storage key generation.
      *
      * @api
-     *
-     * @var string
      */
     public const string PRODUCT_ATTRIBUTE_RESOURCE_NAME = 'product_attribute';
 
@@ -26,8 +24,6 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
      *  - Queue name as used for publishing merchant events.
      *
      * @api
-     *
-     * @var string
      */
     public const string PUBLISH_PRODUCT_ATTRIBUTE = 'publish.product_attribute';
 
@@ -36,8 +32,6 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
      * - Defines the queue name for synchronizing product attribute data to storage.
      *
      * @api
-     *
-     * @var string
      */
     public const string PRODUCT_ATTRIBUTE_SYNC_STORAGE_QUEUE = 'sync.storage.product_attribute';
 
@@ -46,8 +40,6 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
      * - Defines the error queue name for failed product attribute storage synchronization messages.
      *
      * @api
-     *
-     * @var string
      */
     public const string PRODUCT_ATTRIBUTE_SYNC_STORAGE_ERROR_QUEUE = 'sync.storage.product_attribute.error';
 
@@ -56,8 +48,6 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
      * - Defines the event name used for triggering product attribute publish.
      *
      * @api
-     *
-     * @var string
      */
     public const string PRODUCT_ATTRIBUTE_PUBLISH = 'ProductExperienceManagement.product_attribute.publish';
 
@@ -66,8 +56,6 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
      * - Defines the event name triggered when a product management attribute entity is created.
      *
      * @api
-     *
-     * @var string
      */
     public const string ENTITY_SPY_PRODUCT_MANAGEMENT_ATTRIBUTE_CREATE = 'Entity.spy_product_management_attribute.create';
 
@@ -76,8 +64,6 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
      * - Defines the event name triggered when a product management attribute entity is updated.
      *
      * @api
-     *
-     * @var string
      */
     public const string ENTITY_SPY_PRODUCT_MANAGEMENT_ATTRIBUTE_UPDATE = 'Entity.spy_product_management_attribute.update';
 
@@ -86,8 +72,6 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
      * - Represents the Product Detail Page visibility type for product attributes.
      *
      * @api
-     *
-     * @var string
      */
     public const string VISIBILITY_TYPE_PDP = 'PDP';
 
@@ -96,8 +80,6 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
      * - Represents the Product Listing Page visibility type for product attributes.
      *
      * @api
-     *
-     * @var string
      */
     public const string VISIBILITY_TYPE_PLP = 'PLP';
 
@@ -106,8 +88,6 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
      * - Represents the Cart visibility type for product attributes.
      *
      * @api
-     *
-     * @var string
      */
     public const string VISIBILITY_TYPE_CART = 'Cart';
 
@@ -116,10 +96,337 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
      * - Represents the internal-only visibility type, meaning the attribute is not displayed to customers.
      *
      * @api
+     */
+    public const string VISIBILITY_TYPE_INTERNAL = 'None';
+
+    /**
+     * Specification:
+     * - Request parameter with the `CustomerTransfer` of the buyer, for a search that has no client session, for example the Storefront API.
+     * - The search query expander and the suggestion formatter take the company user of this customer first, and the company user of the client session when it is not set.
+     *
+     * @api
+     *
+     * @uses \Spryker\Glue\CatalogSearchRestApi\CatalogSearchRestApiConfig::REQUEST_PARAMETER_CUSTOMER
+     */
+    public const string REQUEST_PARAMETER_CUSTOMER = 'customer';
+
+    /**
+     * Specification:
+     * - Customer item number owner level: one list of numbers per company.
+     * - Owner key format: `c{idCompany}`.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_OWNER_LEVEL_COMPANY = 'company';
+
+    /**
+     * Specification:
+     * - Customer item number owner level: one list of numbers per company business unit.
+     * - Owner key format: `bu{idCompanyBusinessUnit}`.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_OWNER_LEVEL_COMPANY_BUSINESS_UNIT = 'company_business_unit';
+
+    /**
+     * Specification:
+     * - Customer item number owner level: one list of numbers per customer within a company.
+     * - Owner key format: `c{idCompany}-cu{idCustomer}`.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_OWNER_LEVEL_CUSTOMER = 'customer';
+
+    /**
+     * Specification:
+     * - Lists all supported customer item number owner levels.
+     * - This is the only list of the levels.
+     *
+     * @api
+     *
+     * @var list<string>
+     */
+    public const array SUPPORTED_CUSTOMER_ITEM_NUMBER_OWNER_LEVELS = [
+        self::CUSTOMER_ITEM_NUMBER_OWNER_LEVEL_COMPANY,
+        self::CUSTOMER_ITEM_NUMBER_OWNER_LEVEL_COMPANY_BUSINESS_UNIT,
+        self::CUSTOMER_ITEM_NUMBER_OWNER_LEVEL_CUSTOMER,
+    ];
+
+    /**
+     * Specification:
+     * - English error messages of the customer item number facade methods.
+     * - The Back Office translates them with the Zed translator (`data/translation/Zed`).
+     * - Yves and the Storefront API map them to glossary keys, the parameters stay the same.
+     *
+     * - An owner has reached the limit of item numbers. Parameter: `%limit%`.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_LIMIT_EXCEEDED = 'You can save max. %limit% item numbers.';
+
+    /**
+     * Specification:
+     * - The owner already uses the item number (in any letter case) for another product.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_ITEM_NUMBER_DUPLICATE = 'This item number is already used for another product.';
+
+    /**
+     * Specification:
+     * - The product concrete already has an item number of the owner.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_PRODUCT_ALREADY_MAPPED = 'This product already has an item number.';
+
+    /**
+     * Specification:
+     * - The item number is empty after trimming.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_ITEM_NUMBER_REQUIRED = 'Enter an item number.';
+
+    /**
+     * Specification:
+     * - The item number is longer than the maximum length. Parameter: `%max%`.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_ITEM_NUMBER_TOO_LONG = 'The item number can have max. %max% characters.';
+
+    /**
+     * Specification:
+     * - The item number has characters that the allowed-characters pattern of the item number format rule does not allow, or control characters.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_ITEM_NUMBER_INVALID_CHARACTERS = 'The item number contains characters that are not allowed.';
+
+    /**
+     * Specification:
+     * - The product concrete (ID or SKU) does not exist.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_PRODUCT_NOT_FOUND = 'Product not found.';
+
+    /**
+     * Specification:
+     * - No owner can be resolved for the item.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_OWNER_NOT_FOUND = 'Owner not found.';
+
+    /**
+     * Specification:
+     * - The configured owner level is not in `SUPPORTED_CUSTOMER_ITEM_NUMBER_OWNER_LEVELS`.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_OWNER_LEVEL_NOT_SUPPORTED = 'Owner level is not supported.';
+
+    /**
+     * Specification:
+     * - The mapping does not exist, or it belongs to another owner or level.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_NOT_FOUND = 'Item number not found.';
+
+    /**
+     * Specification:
+     * - The company user has no permission to manage item numbers.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_ACCESS_DENIED = 'You are not allowed to manage item numbers.';
+
+    /**
+     * Specification:
+     * - Parameter name of the limit in `CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_LIMIT_EXCEEDED`.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_PARAMETER_LIMIT = '%limit%';
+
+    /**
+     * Specification:
+     * - Parameter name of the maximum length in `CUSTOMER_ITEM_NUMBER_ERROR_MESSAGE_ITEM_NUMBER_TOO_LONG`.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_ERROR_PARAMETER_MAX = '%max%';
+
+    /**
+     * Specification:
+     * - Resource name of the customer item number search documents and of the owner flags in the key-value storage.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_RESOURCE_NAME = 'customer_item_number';
+
+    /**
+     * Specification:
+     * - Search source identifier: index `{store}_customer_item_number` and the `type` param of the search synchronization.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_SEARCH_SOURCE_IDENTIFIER = 'customer_item_number';
+
+    /**
+     * Specification:
+     * - Queue for customer item number publish events. A separate queue keeps a full republish out of the `publish` queue.
+     *
+     * @api
+     */
+    public const string PUBLISH_CUSTOMER_ITEM_NUMBER = 'publish.customer_item_number';
+
+    /**
+     * Specification:
+     * - Source of a customer item number that the data import wrote.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_SOURCE_IMPORT = 'import';
+
+    /**
+     * Specification:
+     * - Source of a customer item number that a Back Office user wrote.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_SOURCE_BACK_OFFICE = 'back_office';
+
+    /**
+     * Specification:
+     * - Source of a customer item number that a storefront user wrote.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_SOURCE_STOREFRONT = 'storefront';
+
+    /**
+     * Specification:
+     * - Order search type that matches the customer item number stored on an order item.
+     * - Offered in the storefront by `CustomerItemNumberOrderSearchTypeProviderPlugin` and resolved in Zed by
+     *   `CustomerItemNumberOrderSearchQueryExpanderPlugin`.
+     *
+     * @api
+     */
+    public const string ORDER_SEARCH_TYPE_CUSTOMER_ITEM_NUMBER = 'customerItemNumber';
+
+    /**
+     * Specification:
+     * - Publish event for a customer item number ID, used by `publish:trigger-events`.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_PUBLISH = 'ProductExperienceManagement.customer_item_number.publish';
+
+    /**
+     * Specification:
+     * - Entity event of a created customer item number.
+     *
+     * @api
+     */
+    public const string ENTITY_SPY_CUSTOMER_ITEM_NUMBER_CREATE = 'Entity.spy_customer_item_number.create';
+
+    /**
+     * Specification:
+     * - Entity event of an updated customer item number.
+     *
+     * @api
+     */
+    public const string ENTITY_SPY_CUSTOMER_ITEM_NUMBER_UPDATE = 'Entity.spy_customer_item_number.update';
+
+    /**
+     * Specification:
+     * - Entity event of a deleted customer item number.
+     *
+     * @api
+     */
+    public const string ENTITY_SPY_CUSTOMER_ITEM_NUMBER_DELETE = 'Entity.spy_customer_item_number.delete';
+
+    /**
+     * Specification:
+     * - Queue that synchronizes `spy_customer_item_number_search` to the search.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_SYNC_SEARCH_QUEUE = 'sync.search.customer_item_number';
+
+    /**
+     * Specification:
+     * - Queue that synchronizes the owner flags of `spy_customer_item_number_storage` to the key-value storage.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_SYNC_STORAGE_QUEUE = 'sync.storage.customer_item_number';
+
+    /**
+     * Specification:
+     * - Max. number of characters of a customer item number. The Zed validation rejects longer item numbers;
+     *   the search does not look up a longer search text.
+     *
+     * @api
+     */
+    public const int CUSTOMER_ITEM_NUMBER_MAX_LENGTH = 255;
+
+    /**
+     * Specification:
+     * - Separates the owner key and the item number in the search field `on`. An owner key never contains it, so the item number is the text after the first separator.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_SEARCH_OWNER_NUMBER_SEPARATOR = '|';
+
+    /**
+     * Specification:
+     * - Search document field: owner key, separator and item number as entered. Read back to build the item number of a match. Not used to search.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_SEARCH_FIELD_OWNER_NUMBER = 'on';
+
+    /**
+     * Specification:
+     * - Search document field: owner key, separator and the compact item number (lowercase, only letters and digits).
+     * - The field to search: an item number written with a space, a hyphen or a dot all match the same entry,
+     *   because the field holds only the lowercase letters and digits of it (`acme1002`).
+     * - Keyword field, lowercase normalizer.
+     *
+     * @api
      *
      * @var string
      */
-    public const string VISIBILITY_TYPE_INTERNAL = 'None';
+    public const string CUSTOMER_ITEM_NUMBER_SEARCH_FIELD_OWNER_NUMBER_COMPACT = 'oc';
+
+    /**
+     * Specification:
+     * - Search document field: ID of the product concrete. Short field names keep the document small.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_SEARCH_FIELD_ID_PRODUCT_CONCRETE = 'c';
+
+    /**
+     * Specification:
+     * - Search document field: ID of the product abstract.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_SEARCH_FIELD_ID_PRODUCT_ABSTRACT = 'a';
+
+    /**
+     * Specification:
+     * - Search document field: SKU of the product concrete.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_SEARCH_FIELD_SKU = 's';
 
     /**
      * Specification:
@@ -164,4 +471,25 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
     {
         return '%s-abstract';
     }
+
+    /**
+     * Specification:
+     * - Returns the owner level of customer item numbers.
+     * - Must be one of `SUPPORTED_CUSTOMER_ITEM_NUMBER_OWNER_LEVELS`.
+     * - A project sets the level once at installation. A change after go-live is not supported.
+     *
+     * @api
+     */
+    public function getCustomerItemNumberOwnerLevel(): string
+    {
+        return static::CUSTOMER_ITEM_NUMBER_OWNER_LEVEL_COMPANY;
+    }
+
+    /**
+     * Specification:
+     * - Key suffix of a customer item number search document: `{ownerKey}:{idProductConcrete}`.
+     *
+     * @api
+     */
+    public const string CUSTOMER_ITEM_NUMBER_SEARCH_KEY_SUFFIX_PATTERN = '%s:%d';
 }

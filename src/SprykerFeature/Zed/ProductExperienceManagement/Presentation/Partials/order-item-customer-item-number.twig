@@ -1,0 +1,8 @@
+{# @var orderItem \Generated\Shared\Transfer\ItemTransfer #}
+{# The host template owns the styling, so it passes the class of its own stylesheet as `cssClass`. #}
+
+{% if orderItem.customerItemNumber is not empty %}
+    <div data-qa="customer-item-number-order-item"{% if cssClass | default('') %} class="{{ cssClass }}"{% endif %}>
+        {{ 'Your item no.' | trans }}: <span data-qa="customer-item-number-order-item-value">{{ orderItem.customerItemNumber }}</span>
+    </div>
+{% endif %}

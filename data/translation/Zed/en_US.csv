@@ -2,3 +2,66 @@
 "Display At","Display At"
 Key,Key
 Value,Value
+"You can save max. %limit% item numbers.","You can save max. %limit% item numbers."
+"This item number is already used for another product.","This item number is already used for another product."
+"This product already has an item number.","This product already has an item number."
+"Enter an item number.","Enter an item number."
+"The item number can have max. %max% characters.","The item number can have max. %max% characters."
+"The item number contains characters that are not allowed.","The item number contains characters that are not allowed."
+"Product not found.","Product not found."
+"Owner not found.","Owner not found."
+"Owner level is not supported.","Owner level is not supported."
+"Item number not found.","Item number not found."
+"You are not allowed to manage item numbers.","You are not allowed to manage item numbers."
+"Your item no.","Your item no."
+"Customer Item Numbers","Customer Item Numbers"
+"List of Customer Item Numbers","List of Customer Item Numbers"
+"Customer item number","Customer item number"
+"Product SKU","Product SKU"
+Status,Status
+Updated,Updated
+Active,Active
+Inactive,Inactive
+Source,Source
+"Updated by","Updated by"
+Import,Import
+"Back Office","Back Office"
+Storefront,Storefront
+Company,Company
+"Business unit","Business unit"
+Customer,Customer
+Actions,Actions
+Edit,Edit
+Activate,Activate
+Deactivate,Deactivate
+"The form is no longer valid. Open the page again and retry.","The form is no longer valid. Open the page again and retry."
+"The item number is now active.","The item number is now active."
+"The item number is now inactive.","The item number is now inactive."
+"The item number to change was not named.","The item number to change was not named."
+"All statuses","All statuses"
+"Apply filters","Apply filters"
+"Reset filters","Reset filters"
+"All sources","All sources"
+"All companies","All companies"
+"All business units","All business units"
+"Add item number","Add item number"
+"Back to list","Back to list"
+Product,Product
+Save,Save
+Cancel,Cancel
+"Select a company","Select a company"
+"Select a business unit","Select a business unit"
+"Select a customer","Select a customer"
+"Search by product name or SKU","Search by product name or SKU"
+"Select a company.","Select a company."
+"Select a business unit.","Select a business unit."
+"Select a customer.","Select a customer."
+"Select a product.","Select a product."
+"The item number was created.","The item number was created."
+"Edit item number","Edit item number"
+"The item number was updated.","The item number was updated."
+"The product already had the item number %previousItemNumber%. The record was updated.","The product already had the item number %previousItemNumber%. The record was updated."
+"%owner% already uses %replacedItemNumber% for this product. Saving changes it to %itemNumber%.","%owner% already uses %replacedItemNumber% for this product. Saving changes it to %itemNumber%."
+"Save and add another","Save and add another"
+"The filter is no longer valid. Open the page again and set it anew.","The filter is no longer valid. Open the page again and set it anew."
+"%owner% already uses %replacedItemNumber% for this product.","%owner% already uses %replacedItemNumber% for this product."

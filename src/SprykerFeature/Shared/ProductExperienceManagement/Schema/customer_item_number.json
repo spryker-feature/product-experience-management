@@ -1,0 +1,49 @@
+{
+    "settings": {
+        "index": {
+            "number_of_shards": 1,
+            "number_of_replicas": 1
+        },
+        "analysis": {
+            "normalizer": {
+                "lowercase_normalizer": {
+                    "type": "custom",
+                    "char_filter": [],
+                    "filter": ["lowercase"]
+                }
+            }
+        }
+    },
+    "mappings": {
+        "customer_item_number": {
+            "dynamic": "false",
+            "properties": {
+                "on": {
+                    "type": "keyword",
+                    "normalizer": "lowercase_normalizer",
+                    "doc_values": false
+                },
+                "oc": {
+                    "type": "keyword",
+                    "normalizer": "lowercase_normalizer",
+                    "doc_values": false
+                },
+                "c": {
+                    "type": "integer",
+                    "index": false,
+                    "doc_values": false
+                },
+                "a": {
+                    "type": "integer",
+                    "index": false,
+                    "doc_values": false
+                },
+                "s": {
+                    "type": "keyword",
+                    "index": false,
+                    "doc_values": false
+                }
+            }
+        }
+    }
+}

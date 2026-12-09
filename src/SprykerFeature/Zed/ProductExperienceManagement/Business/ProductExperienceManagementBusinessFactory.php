@@ -9,12 +9,19 @@ declare(strict_types=1);
 
 namespace SprykerFeature\Zed\ProductExperienceManagement\Business;
 
+use Generated\Shared\Transfer\DataImporterConfigurationTransfer;
+use Generated\Shared\Transfer\DataImporterDataSourceConfigurationTransfer;
+use Spryker\Service\Synchronization\SynchronizationServiceInterface;
 use Spryker\Service\UtilEncoding\UtilEncodingServiceInterface;
 use Spryker\Zed\Category\Business\CategoryFacadeInterface;
+use Spryker\Zed\CompanyUser\Business\CompanyUserFacadeInterface;
 use Spryker\Zed\Currency\Business\CurrencyFacadeInterface;
 use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ColumnPlaceholderProviderInterface;
 use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ExportStepInterface;
 use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ImportStepInterface;
+use Spryker\Zed\DataImport\Business\DataImportFactoryTrait;
+use Spryker\Zed\DataImport\Business\Model\DataImporterInterface;
+use Spryker\Zed\DataImport\Business\Model\DataImportStep\DataImportStepInterface;
 use Spryker\Zed\EventBehavior\Business\EventBehaviorFacadeInterface;
 use Spryker\Zed\Kernel\Business\AbstractBusinessFactory;
 use Spryker\Zed\Locale\Business\LocaleFacadeInterface;
@@ -30,6 +37,73 @@ use Spryker\Zed\ShipmentType\Business\ShipmentTypeFacadeInterface;
 use Spryker\Zed\Stock\Business\StockFacadeInterface;
 use Spryker\Zed\Store\Business\StoreFacadeInterface;
 use Spryker\Zed\Tax\Business\TaxFacadeInterface;
+use SprykerFeature\Service\ProductExperienceManagement\ProductExperienceManagementServiceInterface;
+use SprykerFeature\Shared\ProductExperienceManagement\ProductExperienceManagementConfig as SharedProductExperienceManagementConfig;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\DataImport\DataSet\CustomerItemNumberDataSetInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\DataImport\Error\CustomerItemNumberImportErrorMessageBuilder;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\DataImport\Error\CustomerItemNumberImportErrorMessageBuilderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\DataImport\OwnerResolver\CompanyBusinessUnitKeyImportOwnerResolver;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\DataImport\OwnerResolver\CompanyKeyImportOwnerResolver;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\DataImport\OwnerResolver\CustomerItemNumberImportOwnerResolverInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\DataImport\OwnerResolver\CustomerReferenceImportOwnerResolver;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\DataImport\Step\ConcreteSkuToIdStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\DataImport\Step\CustomerItemNumberWriterStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\DataImport\Step\OwnerKeyToIdStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Error\CustomerItemNumberErrorCreator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Error\CustomerItemNumberErrorCreatorInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Expander\CustomerItemNumberCreateExpander;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Expander\CustomerItemNumberCreateExpanderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Expander\CustomerItemNumberLastChangeExpander;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Expander\CustomerItemNumberLastChangeExpanderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Expander\InactiveCustomerItemNumberExpander;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Expander\InactiveCustomerItemNumberExpanderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Expander\PersistedCustomerItemNumberExpander;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Expander\PersistedCustomerItemNumberExpanderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Expander\ProductConcreteCustomerItemNumberExpander;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Expander\ProductConcreteCustomerItemNumberExpanderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Normalizer\CustomerItemNumberNormalizer;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Normalizer\CustomerItemNumberNormalizerInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Owner\CompanyUserCustomerItemNumberOwnerResolver;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Owner\CompanyUserCustomerItemNumberOwnerResolverInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Owner\CustomerItemNumberOwnerResolver;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Owner\CustomerItemNumberOwnerResolverInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Publisher\CustomerItemNumberOwnerFlagWriter;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Publisher\CustomerItemNumberOwnerFlagWriterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Publisher\CustomerItemNumberSearchDeleter;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Publisher\CustomerItemNumberSearchDeleterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Publisher\CustomerItemNumberSearchMapper;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Publisher\CustomerItemNumberSearchMapperInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Publisher\CustomerItemNumberSearchWriter;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Publisher\CustomerItemNumberSearchWriterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Reader\CustomerItemNumberReader;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Reader\CustomerItemNumberReaderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\CustomerItemNumberAccessValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\CustomerItemNumberAccessValidatorInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\CustomerItemNumberValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\CustomerItemNumberValidatorInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\Rule\CustomerItemNumberExistenceValidatorRule;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\Rule\CustomerItemNumberValidatorRuleInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\Rule\ItemNumberFormatValidatorRule;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\Rule\ItemNumberUniquenessValidatorRule;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\Rule\OwnerLevelValidatorRule;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\Rule\OwnerLimitValidatorRule;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\Rule\OwnerValidatorRule;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\Rule\ProductConcreteValidatorRule;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Validator\Rule\ProductUniquenessValidatorRule;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberCollectionPersister;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberCollectionPersisterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberCreator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberCreatorInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberDeleter;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberDeleterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberImportWriter;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberImportWriterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberSaver;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberSaverInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberUpdater;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberUpdaterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\UniqueConstraintViolationChecker;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\UniqueConstraintViolationCheckerInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\Expander\ProductAttributeVisibilityExpander;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\Expander\ProductAttributeVisibilityExpanderInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\Export\DataProvider\ProductCsvExportDataProvider;
@@ -61,6 +135,10 @@ use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCs
 use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportShipmentTypeStep;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportStockStep;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportUrlStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\Sales\CustomerItemNumberOrderSearchQueryExpander;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\Sales\CustomerItemNumberOrderSearchQueryExpanderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\Sales\SalesOrderCustomerItemNumberExpander;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\Sales\SalesOrderCustomerItemNumberExpanderInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\Writer\ProductAttributeStorageWriter;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\Writer\ProductAttributeStorageWriterInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\ProductExperienceManagementDependencyProvider;
@@ -69,9 +147,19 @@ use SprykerFeature\Zed\ProductExperienceManagement\ProductExperienceManagementDe
  * @method \SprykerFeature\Zed\ProductExperienceManagement\ProductExperienceManagementConfig getConfig()
  * @method \SprykerFeature\Zed\ProductExperienceManagement\Persistence\ProductExperienceManagementRepositoryInterface getRepository()
  * @method \SprykerFeature\Zed\ProductExperienceManagement\Persistence\ProductExperienceManagementEntityManagerInterface getEntityManager()
+ *
+ * @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
  */
 class ProductExperienceManagementBusinessFactory extends AbstractBusinessFactory
 {
+    use DataImportFactoryTrait;
+
+    protected const string MODULE_NAME = 'ProductExperienceManagement';
+
+    protected const string IMPORT_DIRECTORY = '/data/import/';
+
+    protected const string CUSTOMER_ITEM_NUMBER_IMPORT_FILE_NAME = 'customer_item_number.csv';
+
     public function createExportPlaceholderProvider(): ColumnPlaceholderProviderInterface
     {
         return new ProductCsvExportPlaceholderProvider(
@@ -357,5 +445,361 @@ class ProductExperienceManagementBusinessFactory extends AbstractBusinessFactory
     public function createProductAttributeVisibilityExpander(): ProductAttributeVisibilityExpanderInterface
     {
         return new ProductAttributeVisibilityExpander();
+    }
+
+    public function createCustomerItemNumberReader(): CustomerItemNumberReaderInterface
+    {
+        return new CustomerItemNumberReader(
+            $this->getRepository(),
+            $this->getConfig(),
+            $this->createCompanyUserCustomerItemNumberOwnerResolver(),
+        );
+    }
+
+    public function createCustomerItemNumberCreator(): CustomerItemNumberCreatorInterface
+    {
+        return new CustomerItemNumberCreator(
+            $this->createCustomerItemNumberNormalizer(),
+            $this->createProductConcreteCustomerItemNumberExpander(),
+            $this->createCustomerItemNumberCreateValidator(),
+            $this->createCustomerItemNumberCollectionPersister(),
+            $this->getEntityManager(),
+            $this->createCustomerItemNumberAccessValidator(),
+            $this->createCustomerItemNumberCreateExpander(),
+        );
+    }
+
+    public function createCustomerItemNumberUpdater(): CustomerItemNumberUpdaterInterface
+    {
+        return new CustomerItemNumberUpdater(
+            $this->createCustomerItemNumberNormalizer(),
+            $this->createPersistedCustomerItemNumberExpander(),
+            $this->createCustomerItemNumberUpdateValidator(),
+            $this->createCustomerItemNumberCollectionPersister(),
+            $this->getEntityManager(),
+            $this->createCustomerItemNumberAccessValidator(),
+            $this->createCustomerItemNumberLastChangeExpander(),
+        );
+    }
+
+    public function createCustomerItemNumberDeleter(): CustomerItemNumberDeleterInterface
+    {
+        return new CustomerItemNumberDeleter(
+            $this->createCustomerItemNumberNormalizer(),
+            $this->createCustomerItemNumberReader(),
+            $this->createCustomerItemNumberDeleteValidator(),
+            $this->createCustomerItemNumberCollectionPersister(),
+            $this->getEntityManager(),
+            $this->createCompanyUserCustomerItemNumberOwnerResolver(),
+            $this->createCustomerItemNumberAccessValidator(),
+            $this->createCustomerItemNumberErrorCreator(),
+            $this->createCustomerItemNumberLastChangeExpander(),
+        );
+    }
+
+    public function createCustomerItemNumberSaver(): CustomerItemNumberSaverInterface
+    {
+        return new CustomerItemNumberSaver(
+            $this->createCustomerItemNumberReader(),
+            $this->createCustomerItemNumberCreator(),
+            $this->createCustomerItemNumberUpdater(),
+            $this->getProductFacade(),
+            $this->createCustomerItemNumberOwnerResolver(),
+            $this->createCompanyUserCustomerItemNumberOwnerResolver(),
+        );
+    }
+
+    public function createCustomerItemNumberNormalizer(): CustomerItemNumberNormalizerInterface
+    {
+        return new CustomerItemNumberNormalizer();
+    }
+
+    public function createProductConcreteCustomerItemNumberExpander(): ProductConcreteCustomerItemNumberExpanderInterface
+    {
+        return new ProductConcreteCustomerItemNumberExpander($this->getProductFacade());
+    }
+
+    public function createCustomerItemNumberCreateExpander(): CustomerItemNumberCreateExpanderInterface
+    {
+        return new CustomerItemNumberCreateExpander(
+            $this->createInactiveCustomerItemNumberExpander(),
+            $this->createCustomerItemNumberLastChangeExpander(),
+        );
+    }
+
+    public function createInactiveCustomerItemNumberExpander(): InactiveCustomerItemNumberExpanderInterface
+    {
+        return new InactiveCustomerItemNumberExpander($this->createCustomerItemNumberReader());
+    }
+
+    public function createCustomerItemNumberLastChangeExpander(): CustomerItemNumberLastChangeExpanderInterface
+    {
+        return new CustomerItemNumberLastChangeExpander($this->getCompanyUserFacade(), $this->getRepository());
+    }
+
+    public function createPersistedCustomerItemNumberExpander(): PersistedCustomerItemNumberExpanderInterface
+    {
+        return new PersistedCustomerItemNumberExpander($this->createCustomerItemNumberReader());
+    }
+
+    public function createCustomerItemNumberOwnerResolver(): CustomerItemNumberOwnerResolverInterface
+    {
+        return new CustomerItemNumberOwnerResolver(
+            $this->getProductExperienceManagementService(),
+            $this->getRepository(),
+            $this->getConfig(),
+        );
+    }
+
+    public function createCustomerItemNumberCreateValidator(): CustomerItemNumberValidatorInterface
+    {
+        return new CustomerItemNumberValidator([
+            $this->createOwnerLevelValidatorRule(),
+            $this->createOwnerValidatorRule(),
+            $this->createProductConcreteValidatorRule(),
+            $this->createItemNumberFormatValidatorRule(),
+            $this->createItemNumberUniquenessValidatorRule(),
+            $this->createProductUniquenessValidatorRule(),
+            $this->createOwnerLimitValidatorRule(),
+        ]);
+    }
+
+    public function createCustomerItemNumberUpdateValidator(): CustomerItemNumberValidatorInterface
+    {
+        return new CustomerItemNumberValidator([
+            $this->createOwnerLevelValidatorRule(),
+            $this->createCustomerItemNumberExistenceValidatorRule(),
+            $this->createItemNumberFormatValidatorRule(),
+            $this->createItemNumberUniquenessValidatorRule(),
+        ]);
+    }
+
+    public function createCustomerItemNumberDeleteValidator(): CustomerItemNumberValidatorInterface
+    {
+        return new CustomerItemNumberValidator([
+            $this->createOwnerLevelValidatorRule(),
+            $this->createCustomerItemNumberExistenceValidatorRule(),
+        ]);
+    }
+
+    public function createOwnerLevelValidatorRule(): CustomerItemNumberValidatorRuleInterface
+    {
+        return new OwnerLevelValidatorRule($this->getConfig(), $this->createCustomerItemNumberErrorCreator());
+    }
+
+    public function createOwnerValidatorRule(): CustomerItemNumberValidatorRuleInterface
+    {
+        return new OwnerValidatorRule($this->createCustomerItemNumberErrorCreator());
+    }
+
+    public function createProductConcreteValidatorRule(): CustomerItemNumberValidatorRuleInterface
+    {
+        return new ProductConcreteValidatorRule($this->getRepository(), $this->createCustomerItemNumberErrorCreator());
+    }
+
+    public function createItemNumberFormatValidatorRule(): CustomerItemNumberValidatorRuleInterface
+    {
+        return new ItemNumberFormatValidatorRule($this->createCustomerItemNumberErrorCreator());
+    }
+
+    public function createItemNumberUniquenessValidatorRule(): CustomerItemNumberValidatorRuleInterface
+    {
+        return new ItemNumberUniquenessValidatorRule($this->createCustomerItemNumberReader(), $this->createCustomerItemNumberErrorCreator());
+    }
+
+    public function createProductUniquenessValidatorRule(): CustomerItemNumberValidatorRuleInterface
+    {
+        return new ProductUniquenessValidatorRule($this->createCustomerItemNumberReader(), $this->createCustomerItemNumberErrorCreator());
+    }
+
+    public function createOwnerLimitValidatorRule(): CustomerItemNumberValidatorRuleInterface
+    {
+        return new OwnerLimitValidatorRule($this->getRepository(), $this->getConfig(), $this->createCustomerItemNumberErrorCreator());
+    }
+
+    public function createCustomerItemNumberExistenceValidatorRule(): CustomerItemNumberValidatorRuleInterface
+    {
+        return new CustomerItemNumberExistenceValidatorRule($this->createCustomerItemNumberReader(), $this->createCustomerItemNumberErrorCreator());
+    }
+
+    public function createCustomerItemNumberCollectionPersister(): CustomerItemNumberCollectionPersisterInterface
+    {
+        return new CustomerItemNumberCollectionPersister(
+            $this->createUniqueConstraintViolationChecker(),
+            $this->createCustomerItemNumberErrorCreator(),
+        );
+    }
+
+    public function createUniqueConstraintViolationChecker(): UniqueConstraintViolationCheckerInterface
+    {
+        return new UniqueConstraintViolationChecker();
+    }
+
+    public function createCustomerItemNumberErrorCreator(): CustomerItemNumberErrorCreatorInterface
+    {
+        return new CustomerItemNumberErrorCreator();
+    }
+
+    public function getProductExperienceManagementService(): ProductExperienceManagementServiceInterface
+    {
+        return $this->getProvidedDependency(ProductExperienceManagementDependencyProvider::SERVICE_PRODUCT_EXPERIENCE_MANAGEMENT);
+    }
+
+    public function getCustomerItemNumberDataImporter(
+        ?DataImporterConfigurationTransfer $dataImporterConfigurationTransfer = null,
+    ): DataImporterInterface {
+        /** @var \Spryker\Zed\DataImport\Business\Model\DataImporterInterface&\Spryker\Zed\DataImport\Business\Model\DataSet\DataSetStepBrokerAwareInterface $dataImporter */
+        $dataImporter = $dataImporterConfigurationTransfer !== null
+            ? $this->getDataImportFactory()->getCsvDataImporterFromConfig($dataImporterConfigurationTransfer)
+            : $this->getCsvDataImporterFromConfig($this->createCustomerItemNumberDataImporterDataSourceConfiguration());
+
+        /** @var \Spryker\Zed\DataImport\Business\Model\DataSet\DataSetStepBrokerInterface&\Spryker\Zed\DataImport\Business\Model\DataImportStep\DataImportStepAwareInterface $dataSetStepBroker */
+        $dataSetStepBroker = $this->createTransactionAwareDataSetStepBroker();
+        $dataSetStepBroker
+            ->addStep($this->createOwnerKeyToIdStep())
+            ->addStep($this->createConcreteSkuToIdStep())
+            ->addStep($this->createCustomerItemNumberWriterStep());
+
+        $dataImporter->addDataSetStepBroker($dataSetStepBroker);
+
+        return $dataImporter;
+    }
+
+    public function createOwnerKeyToIdStep(): DataImportStepInterface
+    {
+        return new OwnerKeyToIdStep($this->getConfig(), $this->getCustomerItemNumberImportOwnerResolvers());
+    }
+
+    /**
+     * @return array<string, \SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\DataImport\OwnerResolver\CustomerItemNumberImportOwnerResolverInterface>
+     */
+    public function getCustomerItemNumberImportOwnerResolvers(): array
+    {
+        return [
+            SharedProductExperienceManagementConfig::CUSTOMER_ITEM_NUMBER_OWNER_LEVEL_COMPANY => $this->createCompanyKeyImportOwnerResolver(),
+            SharedProductExperienceManagementConfig::CUSTOMER_ITEM_NUMBER_OWNER_LEVEL_COMPANY_BUSINESS_UNIT => $this->createCompanyBusinessUnitKeyImportOwnerResolver(),
+            SharedProductExperienceManagementConfig::CUSTOMER_ITEM_NUMBER_OWNER_LEVEL_CUSTOMER => $this->createCustomerReferenceImportOwnerResolver(),
+        ];
+    }
+
+    public function createCompanyKeyImportOwnerResolver(): CustomerItemNumberImportOwnerResolverInterface
+    {
+        return new CompanyKeyImportOwnerResolver($this->getRepository());
+    }
+
+    public function createCompanyBusinessUnitKeyImportOwnerResolver(): CustomerItemNumberImportOwnerResolverInterface
+    {
+        return new CompanyBusinessUnitKeyImportOwnerResolver($this->getRepository());
+    }
+
+    public function createCustomerReferenceImportOwnerResolver(): CustomerItemNumberImportOwnerResolverInterface
+    {
+        return new CustomerReferenceImportOwnerResolver($this->getRepository());
+    }
+
+    public function createConcreteSkuToIdStep(): DataImportStepInterface
+    {
+        return new ConcreteSkuToIdStep($this->getProductFacade());
+    }
+
+    public function createCustomerItemNumberDataImporterDataSourceConfiguration(): DataImporterDataSourceConfigurationTransfer
+    {
+        return (new DataImporterDataSourceConfigurationTransfer())
+            ->setImportType(CustomerItemNumberDataSetInterface::IMPORT_TYPE)
+            ->setFileName(static::CUSTOMER_ITEM_NUMBER_IMPORT_FILE_NAME)
+            ->setModuleName(static::MODULE_NAME)
+            ->setDirectory(static::IMPORT_DIRECTORY);
+    }
+
+    public function createCustomerItemNumberWriterStep(): DataImportStepInterface
+    {
+        return new CustomerItemNumberWriterStep(
+            $this->createCustomerItemNumberImportWriter(),
+            $this->createCustomerItemNumberImportErrorMessageBuilder(),
+        );
+    }
+
+    public function createCustomerItemNumberImportErrorMessageBuilder(): CustomerItemNumberImportErrorMessageBuilderInterface
+    {
+        return new CustomerItemNumberImportErrorMessageBuilder();
+    }
+
+    public function createCustomerItemNumberImportWriter(): CustomerItemNumberImportWriterInterface
+    {
+        return new CustomerItemNumberImportWriter(
+            $this->getProductExperienceManagementService(),
+            $this->createCustomerItemNumberReader(),
+            $this->createCustomerItemNumberCreator(),
+            $this->createCustomerItemNumberUpdater(),
+            $this->createCustomerItemNumberOwnerResolver(),
+        );
+    }
+
+    public function createCompanyUserCustomerItemNumberOwnerResolver(): CompanyUserCustomerItemNumberOwnerResolverInterface
+    {
+        return new CompanyUserCustomerItemNumberOwnerResolver(
+            $this->getCompanyUserFacade(),
+            $this->getProductExperienceManagementService(),
+        );
+    }
+
+    public function createCustomerItemNumberAccessValidator(): CustomerItemNumberAccessValidatorInterface
+    {
+        return new CustomerItemNumberAccessValidator($this->createCustomerItemNumberErrorCreator());
+    }
+
+    public function createSalesOrderCustomerItemNumberExpander(): SalesOrderCustomerItemNumberExpanderInterface
+    {
+        return new SalesOrderCustomerItemNumberExpander(
+            $this->getProductExperienceManagementService(),
+            $this->createCustomerItemNumberReader(),
+        );
+    }
+
+    public function createCustomerItemNumberOrderSearchQueryExpander(): CustomerItemNumberOrderSearchQueryExpanderInterface
+    {
+        return new CustomerItemNumberOrderSearchQueryExpander();
+    }
+
+    public function getCompanyUserFacade(): CompanyUserFacadeInterface
+    {
+        return $this->getProvidedDependency(ProductExperienceManagementDependencyProvider::FACADE_COMPANY_USER);
+    }
+
+    public function createCustomerItemNumberSearchWriter(): CustomerItemNumberSearchWriterInterface
+    {
+        return new CustomerItemNumberSearchWriter(
+            $this->getEventBehaviorFacade(),
+            $this->getRepository(),
+            $this->getEntityManager(),
+            $this->createCustomerItemNumberSearchMapper(),
+            $this->createCustomerItemNumberOwnerFlagWriter(),
+        );
+    }
+
+    public function createCustomerItemNumberSearchDeleter(): CustomerItemNumberSearchDeleterInterface
+    {
+        return new CustomerItemNumberSearchDeleter(
+            $this->getEventBehaviorFacade(),
+            $this->getRepository(),
+            $this->getEntityManager(),
+            $this->createCustomerItemNumberSearchMapper(),
+            $this->createCustomerItemNumberOwnerFlagWriter(),
+        );
+    }
+
+    public function createCustomerItemNumberSearchMapper(): CustomerItemNumberSearchMapperInterface
+    {
+        return new CustomerItemNumberSearchMapper($this->getSynchronizationService());
+    }
+
+    public function createCustomerItemNumberOwnerFlagWriter(): CustomerItemNumberOwnerFlagWriterInterface
+    {
+        return new CustomerItemNumberOwnerFlagWriter($this->getRepository(), $this->getEntityManager());
+    }
+
+    public function getSynchronizationService(): SynchronizationServiceInterface
+    {
+        return $this->getProvidedDependency(ProductExperienceManagementDependencyProvider::SERVICE_SYNCHRONIZATION);
     }
 }

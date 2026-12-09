@@ -1,0 +1,42 @@
+{{ form_start(customerItemNumberForm, { attr: { id: 'customer-item-number-form' } }) }}
+    {{ form_errors(customerItemNumberForm) }}
+
+    <div class="row">
+        {% for fieldName in ['idCompany', 'idCompanyBusinessUnit', 'idCustomer', 'itemNumber', 'sku', 'isActive'] %}
+            {% if customerItemNumberForm[fieldName] is defined %}
+                <div class="col-md-6">{{ form_row(customerItemNumberForm[fieldName]) }}</div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    {% if customerItemNumberForm.sku is defined %}
+        {% set replacementHintSegments = customerItemNumberReplacementHintSegments | default([]) %}
+
+        <div class="alert alert-warning"
+             role="status"
+             data-qa="customer-item-number-replacement-hint"
+             data-url="{{ url('/product-experience-management/customer-item-number/replacement-hint') }}"
+             {% if replacementHintSegments is empty %}hidden{% endif %}>
+            <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+            <span data-qa="customer-item-number-replacement-hint-text">
+                {%- for replacementHintSegment in replacementHintSegments -%}
+                    {%- if replacementHintSegment.isEmphasised -%}
+                        <strong>{{ replacementHintSegment.text }}</strong>
+                    {%- else -%}
+                        {{- replacementHintSegment.text -}}
+                    {%- endif -%}
+                {%- endfor -%}
+            </span>
+        </div>
+    {% endif %}
+
+    <div>
+        <button class="btn btn-primary spacing-right" data-qa="submit-button">{{ 'Save' | trans }}</button>
+
+        {% if customerItemNumberForm.saveAndAddAnother is defined %}
+            {{ form_widget(customerItemNumberForm.saveAndAddAnother, { attr: { 'data-qa': 'submit-and-add-another-button' } }) }}
+        {% endif %}
+
+        <a href="{{ url('/product-experience-management/customer-item-number') }}" class="btn btn-link" data-qa="cancel-button">{{ 'Cancel' | trans }}</a>
+    </div>
+{{ form_end(customerItemNumberForm) }}

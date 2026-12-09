@@ -1,0 +1,39 @@
+{% extends '@Gui/Layout/layout.twig' %}
+
+{% set widget_title = 'Customer Item Numbers' | trans %}
+
+{% block head_title -%}
+    {{ widget_title }}
+{%- endblock %}
+
+{% block section_title %}{{ widget_title }}{% endblock %}
+
+{% block action %}
+    {{ createActionButton('/product-experience-management/customer-item-number/create', 'Add item number' | trans) }}
+{% endblock %}
+
+{% block content %}
+    {% embed '@Gui/Partials/widget.twig' with { widget_title: 'List of Customer Item Numbers' | trans } %}
+        {% block widget_content %}
+            <div class="table-filter-container spacing-bottom">
+                {{ form_start(customerItemNumberTableFilterForm, {
+                    attr: { class: 'table-filter-form form-filter', id: 'customer-item-number-filter-form' },
+                }) }}
+                    <div class="row">
+                        {% for field in customerItemNumberTableFilterForm.children %}
+                            <div class="col-md-6 col-lg-3">
+                                {{ form_row(field) }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div>
+                        <button class="btn btn-outline spacing-right" data-qa="apply-filters-button">{{ 'Apply filters' | trans }}</button>
+                        <a href="{{ url('/product-experience-management/customer-item-number') }}" class="btn btn-link" data-qa="reset-filters-button">{{ 'Reset filters' | trans }}</a>
+                    </div>
+                {{ form_end(customerItemNumberTableFilterForm) }}
+            </div>
+
+            {{ customerItemNumberTable | raw }}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

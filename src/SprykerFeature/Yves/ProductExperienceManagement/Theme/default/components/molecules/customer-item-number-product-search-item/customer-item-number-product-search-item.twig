@@ -1,0 +1,23 @@
+{% extends model('component') %}
+
+{% define config = {
+    name: 'customer-item-number-product-search-item',
+    tag: 'span',
+} %}
+
+{% define data = {
+    customerItemNumber: null,
+} %}
+
+{% block component %}
+    {% if data.customerItemNumber is not empty %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <span class="text-secondary" {{ qa('customer-item-number-product-search-item') }}>
+        &middot; {{ 'product_experience_management.customer_item_number.label' | trans }}:
+        <span {{ qa('customer-item-number-product-search-item-number') }}>{{ data.customerItemNumber }}</span>
+    </span>
+{% endblock %}

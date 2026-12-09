@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+    <catalog>
+        <label>Catalog</label>
+        <title>Catalog</title>
+        <icon>package_2</icon>
+        <uri>#</uri>
+        <pages>
+            <customer-item-number>
+                <label>Customer Item Numbers</label>
+                <title>Customer Item Numbers</title>
+                <bundle>product-experience-management</bundle>
+                <controller>customer-item-number</controller>
+                <action>index</action>
+                <visible>1</visible>
+                <pages>
+                    <customer-item-number-create>
+                        <label>Add item number</label>
+                        <title>Add item number</title>
+                        <bundle>product-experience-management</bundle>
+                        <controller>customer-item-number</controller>
+                        <action>create</action>
+                        <visible>0</visible>
+                    </customer-item-number-create>
+
+                    <customer-item-number-edit>
+                        <label>Edit item number</label>
+                        <title>Edit item number</title>
+                        <bundle>product-experience-management</bundle>
+                        <controller>customer-item-number</controller>
+                        <action>edit</action>
+                        <visible>0</visible>
+                    </customer-item-number-edit>
+                </pages>
+            </customer-item-number>
+        </pages>
+    </catalog>
+</config>

@@ -1,0 +1,27 @@
+{% extends model('component') %}
+
+{% define config = {
+    name: 'customer-item-number',
+} %}
+
+{% define data = {
+    customerItemNumber: null,
+    isAlwaysRendered: false,
+    jsName: null,
+} %}
+
+{% block body %}
+    {% if data.customerItemNumber is not empty or data.isAlwaysRendered %}
+        {% set hiddenClassName = 'is-hidden' %}
+        {% set rootClassNames = [
+            data.jsName ? data.jsName ~ '__badge',
+            data.customerItemNumber is empty ? hiddenClassName,
+        ] | filter(className => className) | join(' ') %}
+
+        <div class="{{ rootClassNames }}" {{ qa('customer-item-number') }}>
+            <small class="text-secondary">
+                {{- 'product_experience_management.customer_item_number.label' | trans }}: <span class="{{ data.jsName ? data.jsName ~ '__value' }}" {{ qa('customer-item-number-value') }}>{{ data.customerItemNumber }}</span>
+            </small>
+        </div>
+    {% endif %}
+{% endblock %}

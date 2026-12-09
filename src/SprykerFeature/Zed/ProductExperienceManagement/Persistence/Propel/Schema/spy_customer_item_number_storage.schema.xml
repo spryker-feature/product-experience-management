@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<database xmlns="spryker:schema-01" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="zed" xsi:schemaLocation="spryker:schema-01 https://static.spryker.com/schema-01.xsd" namespace="Orm\Zed\ProductExperienceManagement\Persistence" package="src.Orm.Zed.ProductExperienceManagement.Persistence">
+
+    <table name="spy_customer_item_number_storage" identifierQuoting="true">
+        <column name="id_customer_item_number_storage" type="BIGINT" autoIncrement="true" primaryKey="true"/>
+        <column name="owner_key" type="VARCHAR" size="64" required="true" description="Owner that has at least one customer item number. The Redis key of the row is the owner flag."/>
+
+        <id-method-parameter value="spy_customer_item_number_storage_pk_seq"/>
+
+        <unique name="spy_customer_item_number_storage-unique-owner_key">
+            <unique-column name="owner_key"/>
+        </unique>
+
+        <behavior name="synchronization">
+            <parameter name="resource" value="customer_item_number"/>
+            <parameter name="key_suffix_column" value="owner_key"/>
+            <parameter name="queue_group" value="sync.storage.customer_item_number"/>
+            <parameter name="queue_pool" value="synchronizationPool"/>
+        </behavior>
+    </table>
+</database>
