@@ -221,6 +221,7 @@ use SprykerFeature\Zed\ProductExperienceManagement\ProductExperienceManagementDe
  * @method \SprykerFeature\Zed\ProductExperienceManagement\Persistence\ProductExperienceManagementEntityManagerInterface getEntityManager()
  *
  * @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
+ * @SuppressWarnings("PHPMD.ExcessiveClassLength")
  */
 class ProductExperienceManagementBusinessFactory extends AbstractBusinessFactory
 {
