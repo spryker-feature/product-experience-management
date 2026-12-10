@@ -3,7 +3,48 @@
            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
            xsi:schemaLocation="spryker:transfer-01 http://static.spryker.com/transfer-01.xsd">
 
-    <!-- Step response -->
+    <transfer name="ImportStepRequest" strict="true">
+        <property name="importType" type="string" description="Type of the import job being run, the key of its schema plugin."/>
+        <property name="rows" type="array" singular="row" description="Batch of rows indexed by CSV row number."/>
+        <property name="propertyNamesInFile" type="array" singular="propertyNameInFile" description="System property name to original file column name, for error messages."/>
+        <property name="importJobConfiguration" type="array" singular="importJobConfigurationValue" associative="true" description="Import job configuration values as {stepKey: {configurationKey: value}}."/>
+    </transfer>
+
+    <transfer name="ExportDataProviderRequest" strict="true">
+        <property name="columns" type="array" singular="column" description="Resolved column headers."/>
+        <property name="limit" type="int" description="Maximum number of rows of the batch."/>
+        <property name="cursor" type="int" description="Cursor value of the last row of the previous batch, 0 for the first batch."/>
+        <property name="importJobConfiguration" type="array" singular="importJobConfigurationValue" associative="true" description="Import job configuration values as {stepKey: {configurationKey: value}}."/>
+    </transfer>
+
+    <transfer name="ExportStepRequest" strict="true">
+        <property name="rows" type="array" singular="row"/>
+        <property name="columns" type="array" singular="column"/>
+        <property name="importJobConfiguration" type="array" singular="importJobConfigurationValue" associative="true" description="Import job configuration values as {stepKey: {configurationKey: value}}."/>
+    </transfer>
+
+    <transfer name="DataExchangeStepConfigurationCollection" strict="true">
+        <property name="stepKey" type="string"/>
+        <property name="stepName" type="string"/>
+        <property name="stepDescription" type="string"/>
+        <property name="configurations" type="DataExchangeStepConfiguration[]" singular="configuration"/>
+    </transfer>
+
+    <transfer name="DataExchangeStepConfiguration" strict="true">
+        <property name="configurationKey" type="string"/>
+        <property name="configurationName" type="string"/>
+        <property name="configurationType" type="string"/>
+        <property name="isConfigurationRequired" type="bool"/>
+        <property name="defaultConfigurationOption" type="DataExchangeStepConfigurationOption"/>
+        <property name="configurationOptions" type="DataExchangeStepConfigurationOption[]" singular="configurationOption"/>
+    </transfer>
+
+    <transfer name="DataExchangeStepConfigurationOption" strict="true">
+        <property name="value" type="string"/>
+        <property name="label" type="string"/>
+        <property name="description" type="string"/>
+    </transfer>
+
     <transfer name="ImportStepResponse" strict="true">
         <property name="isSuccessful" type="bool"/>
         <property name="errors" type="ImportStepError[]" singular="error"/>
@@ -184,6 +225,15 @@
         <property name="localizedAttributes" type="CategoryLocalizedAttributes[]" singular="localizedAttributes"/>
         <property name="categoryKey" type="string"/>
         <property name="isActive" type="bool"/>
+        <property name="idCategory" type="int"/>
+        <property name="isInMenu" type="bool"/>
+        <property name="isClickable" type="bool"/>
+        <property name="isSearchable" type="bool"/>
+        <property name="fkCategoryTemplate" type="int"/>
+        <property name="categoryNode" type="Node"/>
+        <property name="parentCategoryNode" type="Node"/>
+        <property name="extraParents" singular="extraParent" type="Node[]"/>
+        <property name="storeRelation" type="StoreRelation"/>
     </transfer>
 
     <transfer name="MoneyValue">
@@ -256,6 +306,7 @@
 
     <transfer name="Currency">
         <property name="code" type="string"/>
+        <property name="fractionDigits" type="int"/>
     </transfer>
 
     <transfer name="ProductClass" strict="true">
@@ -351,6 +402,19 @@
         <property name="locale" type="Locale"/>
         <property name="name" type="string"/>
         <property name="url" type="string"/>
+        <property name="metaTitle" type="string"/>
+        <property name="metaDescription" type="string"/>
+        <property name="metaKeywords" type="string"/>
+    </transfer>
+
+    <transfer name="Node">
+        <property name="idCategoryNode" type="int"/>
+        <property name="fkCategory" type="int"/>
+        <property name="isRoot" type="bool"/>
+        <property name="isMain" type="bool"/>
+        <property name="fkParentCategoryNode" type="int"/>
+        <property name="nodeOrder" type="int"/>
+        <property name="category" type="Category"/>
     </transfer>
 
     <!-- Customer item number -->

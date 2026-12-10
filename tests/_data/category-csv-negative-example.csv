@@ -1,0 +1,19 @@
+Category Code,Parent Category Code,Additional Parent Category Codes,Stores,Template,Active,In Menu,Clickable,Searchable,Sort Order,Name (DE-DE),Name (EN-US),Image Large (EN-US-1)
+csv-neg-root,,,DE;AT,Catalog (default),yes,yes,yes,yes,1,Neg Wurzel,Neg Root,
+csv-neg-valid,csv-neg-root,,DE;AT,Catalog (default),no,no,no,no,0,Gueltig,Valid,
+csv-neg-de-only,csv-neg-root,,DE,Catalog (default),no,no,no,no,0,Nur DE,DE only,
+,csv-neg-root,,DE;AT,Catalog (default),no,no,no,no,0,Leer,Empty key,
+csv-neg-orphan,no-such-category,,DE;AT,Catalog (default),no,no,no,no,0,Waise,Orphan,
+csv-neg-child-of-orphan,csv-neg-orphan,,DE;AT,Catalog (default),no,no,no,no,0,Kind,Child of orphan,
+csv-neg-store,csv-neg-root,,DE;XX,Catalog (default),no,no,no,no,0,Laden,Store,
+csv-neg-at-child,csv-neg-de-only,,AT,Catalog (default),no,no,no,no,0,AT Kind,AT child,
+csv-neg-template,csv-neg-root,,DE;AT,Catalog (old),no,no,no,no,0,Vorlage,Template,
+csv-neg-flag,csv-neg-root,,DE;AT,Catalog (default),maybe,no,no,no,0,Flagge,Flag,
+csv-neg-sort,csv-neg-root,,DE;AT,Catalog (default),no,no,no,no,first,Sortierung,Sort,
+csv-neg-extra-order,csv-neg-root,csv-neg-valid=top,DE;AT,Catalog (default),no,no,no,no,0,Extra,Extra order,
+csv-neg-extra-unknown,csv-neg-root,no-such-category,DE;AT,Catalog (default),no,no,no,no,0,Extra 2,Extra unknown,
+csv-neg-no-name,csv-neg-root,,DE;AT,Catalog (default),no,no,no,no,0,,,
+csv-neg-same-name,csv-neg-root,,DE;AT,Catalog (default),no,no,no,no,0,Gueltig,Valid,
+csv-neg-image,csv-neg-root,,DE;AT,Catalog (default),no,no,no,no,0,Bild,Image,www.example.com/qa.jpg
+csv-neg-second-root,,,DE;AT,Catalog (default),no,no,no,no,0,Zweite Wurzel,Second root,
+csv-neg-multi,csv-neg-root,,DE;XX,Catalog (old),maybe,no,no,no,first,Mehrfach,Multi,www.example.com/qa.jpg

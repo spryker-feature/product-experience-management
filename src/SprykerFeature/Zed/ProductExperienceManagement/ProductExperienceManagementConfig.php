@@ -16,6 +16,8 @@ use Spryker\Zed\Kernel\AbstractBundleConfig;
  */
 class ProductExperienceManagementConfig extends AbstractBundleConfig
 {
+    protected const int PRICE_ROUND_UP_FROM_DIGIT = 5;
+
     /**
      * Specification:
      * - Defines the concrete product status that activates a concrete product.
@@ -112,6 +114,21 @@ class ProductExperienceManagementConfig extends AbstractBundleConfig
 
     /**
      * Specification:
+     * - Defines whether the category CSV import writes the full locale name (`de-de`) instead of the language code (`de`)
+     *   as the prefix of the category URLs.
+     * - Mirrors the setting of the category module, which builds the URLs of the Back Office the same way.
+     *
+     * @api
+     *
+     * @uses \Spryker\Zed\Category\CategoryConfig::isFullLocaleNamesInUrlEnabled()
+     */
+    public function isFullLocaleNamesInCategoryUrlEnabled(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Specification:
      * - Returns the owner level of customer item numbers from the shared module config.
      *
      * @api
@@ -119,6 +136,18 @@ class ProductExperienceManagementConfig extends AbstractBundleConfig
     public function getCustomerItemNumberOwnerLevel(): string
     {
         return $this->getSharedConfig()->getCustomerItemNumberOwnerLevel();
+    }
+
+    /**
+     * Specification:
+     * - Returns the first dropped fraction digit from which an imported decimal price is rounded up.
+     * - `5` rounds half up: `1.334` is imported as `1.33`, `1.335` as `1.34` for a currency with two fraction digits.
+     *
+     * @api
+     */
+    public function getPriceRoundUpFromDigit(): int
+    {
+        return static::PRICE_ROUND_UP_FROM_DIGIT;
     }
 
     /**

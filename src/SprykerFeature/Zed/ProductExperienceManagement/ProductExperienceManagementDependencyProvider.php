@@ -41,8 +41,6 @@ class ProductExperienceManagementDependencyProvider extends AbstractBundleDepend
 
     public const string FACADE_PRODUCT_CATEGORY = 'FACADE_PRODUCT_CATEGORY';
 
-    public const string FACADE_CATEGORY = 'FACADE_CATEGORY';
-
     public const string FACADE_SHIPMENT_TYPE = 'FACADE_SHIPMENT_TYPE';
 
     public const string FACADE_MERCHANT = 'FACADE_MERCHANT';
@@ -99,7 +97,6 @@ class ProductExperienceManagementDependencyProvider extends AbstractBundleDepend
         $container = $this->addStockFacade($container);
         $container = $this->addProductImageFacade($container);
         $container = $this->addProductCategoryFacade($container);
-        $container = $this->addCategoryFacade($container);
         $container = $this->addShipmentTypeFacade($container);
         $container = $this->addMerchantFacade($container);
         $container = $this->addMerchantProductFacade($container);
@@ -229,15 +226,6 @@ class ProductExperienceManagementDependencyProvider extends AbstractBundleDepend
     {
         $container->set(static::FACADE_PRODUCT_CATEGORY, function (Container $container) {
             return $container->getLocator()->productCategory()->facade();
-        });
-
-        return $container;
-    }
-
-    protected function addCategoryFacade(Container $container): Container
-    {
-        $container->set(static::FACADE_CATEGORY, function (Container $container) {
-            return $container->getLocator()->category()->facade();
         });
 
         return $container;

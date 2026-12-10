@@ -430,6 +430,62 @@ class ProductExperienceManagementConfig extends AbstractSharedConfig
 
     /**
      * Specification:
+     * - Type of the product CSV import job: one row per abstract or concrete product.
+     *
+     * @api
+     */
+    public const string IMPORT_TYPE_PRODUCT_CSV = 'products-csv-import';
+
+    /**
+     * Specification:
+     * - Type of the simple product CSV import job: one row per product, the abstract and its concrete product at once.
+     *
+     * @api
+     */
+    public const string IMPORT_TYPE_SIMPLE_PRODUCT_CSV = 'simple-product-csv-import';
+
+    /**
+     * Specification:
+     * - Step key the price format configuration is stored under in the import job configuration.
+     *
+     * @api
+     */
+    public const string PRICE_FORMAT_STEP_KEY = 'prices';
+
+    /**
+     * Specification:
+     * - Key of the price format configuration of the product import and export price steps.
+     *
+     * @api
+     */
+    public const string PRICE_FORMAT_CONFIGURATION_KEY = 'price_format';
+
+    /**
+     * Specification:
+     * - Price format value: decimal point, rounded half up to the currency's fraction digits, e.g. `1250.50` or `1250.505` (1250.51) for EUR, `1250.5` (1251) for JPY.
+     *
+     * @api
+     */
+    public const string PRICE_FORMAT_DECIMAL_POINT = '.';
+
+    /**
+     * Specification:
+     * - Price format value: decimal comma, rounded half up to the currency's fraction digits, e.g. `1250,50` or `1250,505` (1250,51) for EUR, `1250,5` (1251) for JPY.
+     *
+     * @api
+     */
+    public const string PRICE_FORMAT_DECIMAL_COMMA = ',';
+
+    /**
+     * Specification:
+     * - Price format value: amount in cents without separator, e.g. `125050`.
+     *
+     * @api
+     */
+    public const string PRICE_FORMAT_CENTS = 'none';
+
+    /**
+     * Specification:
      * - Returns available visibility types for product attributes.
      *
      * @api

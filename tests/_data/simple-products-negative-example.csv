@@ -1,0 +1,13 @@
+Abstract SKU,Concrete SKU,Approval Status,Product Status,Merchant,Stores,Name (en_US),Name (de_DE),Description (en_US),Categories,Tax Set Name,URL (en_US),URL (de_DE),Attributes (en_US),Stock (Warehouse1),Shipment Types,Price (Default-DE-EUR-Gross),Image small (en_US-1),Image large (en_US-1)
+,neg-001-1,approved,active,,DE,Missing Abstract SKU,,,,Standard Taxes,,,,,,,,
+neg-002,,approved,active,,DE,Missing Concrete SKU,,,,Standard Taxes,,,,,,,,
+neg-003,neg-003-1,approved,active,,DE,Missing Tax Set,,,,,,,,,,,,
+neg-004,neg-004-1,active,approved,,DE,Swapped Statuses,,,,Standard Taxes,,,,,,,,
+neg-005,neg-005-1,published,on,,DE,Unknown Statuses,,,,Standard Taxes,,,,,,,,
+neg-006,neg-006-1,approved,active,MER999999,DE,Unknown Merchant,,,,Standard Taxes,,,,,,,,
+neg-007,neg-007-1,approved,active,,DE,Unknown Tax Set,,,,No Such Taxes,,,,,,,,
+neg-008,neg-008-1,approved,active,,DE,Unknown Category,,,no-such-category,Standard Taxes,,,,,,,,
+neg-009,neg-009-1,approved,active,,DE,Non-numeric Stock,,,,Standard Taxes,,,,many,,,,
+neg-010,neg-010-1,approved,active,,DE,Unknown Shipment Type,,,,Standard Taxes,,,,,teleport,,,
+neg-011,neg-011-1,approved,active,,DE,Bad Image,,,,Standard Taxes,,,,,,,not-a-url,
+neg-012,neg-012-1,approved,active,,DE,Too Few Columns,,,,Standard Taxes

@@ -2,6 +2,15 @@
 "Display At","Display At"
 Key,Key
 Value,Value
+Prices,Prices
+"Price format","Price format"
+"Decimal point","Decimal point"
+"Decimal comma","Decimal comma"
+"Cents, no separator","Cents, no separator"
+"How prices are written in the CSV files this job receives.","How prices are written in the CSV files this job receives."
+"e.g. 1250.50","e.g. 1250.50"
+"e.g. 1250,50","e.g. 1250,50"
+"e.g. 125050","e.g. 125050"
 "You can save max. %limit% item numbers.","You can save max. %limit% item numbers."
 "This item number is already used for another product.","This item number is already used for another product."
 "This product already has an item number.","This product already has an item number."

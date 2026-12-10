@@ -13,10 +13,10 @@ use Generated\Shared\Transfer\DataImporterConfigurationTransfer;
 use Generated\Shared\Transfer\DataImporterDataSourceConfigurationTransfer;
 use Spryker\Service\Synchronization\SynchronizationServiceInterface;
 use Spryker\Service\UtilEncoding\UtilEncodingServiceInterface;
-use Spryker\Zed\Category\Business\CategoryFacadeInterface;
 use Spryker\Zed\CompanyUser\Business\CompanyUserFacadeInterface;
 use Spryker\Zed\Currency\Business\CurrencyFacadeInterface;
 use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ColumnPlaceholderProviderInterface;
+use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ExportDataProviderInterface;
 use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ExportStepInterface;
 use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ImportStepInterface;
 use Spryker\Zed\DataImport\Business\DataImportFactoryTrait;
@@ -104,37 +104,109 @@ use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\W
 use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\CustomerItemNumberUpdaterInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\UniqueConstraintViolationChecker;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\CustomerItemNumber\Writer\UniqueConstraintViolationCheckerInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\DataProvider\Category\CategoryExportDataProvider;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\DataProvider\Product\ProductExportDataProvider;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\DataProvider\SimpleProduct\SimpleProductExportDataProvider;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\Category\CategoryCoreExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\Category\CategoryImageExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\Product\ProductCategoryExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\Product\ProductCoreExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\Product\ProductImageExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\Product\ProductLocalizedAttributesExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\Product\ProductMerchantExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\Product\ProductPriceExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\Product\ProductShipmentTypeExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\Product\ProductStockExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\Product\ProductStoreExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\Product\ProductUrlExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\ExportStep\SimpleProduct\SimpleProductCollapseExportStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\PlaceholderProvider\Category\CategoryPlaceholderProvider;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\PlaceholderProvider\Product\ProductExportPlaceholderProvider;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Builder\Category\CategoryUrlPathBuilder;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Builder\Category\CategoryUrlPathBuilderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Expander\Category\CategoryPublishEventExpander;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Expander\Category\CategoryPublishEventExpanderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Category\CategoryImageStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Category\CategoryValidationStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Category\CategoryWriteStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductAbstractImageStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductAbstractLocalizedAttributesStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductAbstractPriceStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductAbstractPriceStoreStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductAbstractStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductAbstractStoreStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductAvailabilityUpdater;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductAvailabilityUpdaterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductCategoryStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductClassStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductConcreteImageStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductConcreteLocalizedAttributesStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductConcretePriceStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductConcretePriceStoreStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductConcreteStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductMerchantStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductPriceValidationStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductSearchStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductShipmentTypeStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductStockStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductUrlStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\ProductValidationStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\SimpleProduct\SimpleProductValidationStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Category\CategoryReader;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Category\CategoryReaderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Category\CategoryRowReader;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Category\CategoryRowReaderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Category\CategoryTreeReader;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Category\CategoryTreeReaderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Product\PriceGroupReader;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Product\PriceGroupReaderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Product\ProductImageSetReader;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Product\ProductImageSetReaderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Product\ProductRowReader;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Product\ProductRowReaderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Resolver\Category\CategoryStoreResolver;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Resolver\Category\CategoryStoreResolverInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Resolver\Category\CategoryTreeResolver;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Resolver\Category\CategoryTreeResolverInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Category\CategoryNameValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Category\CategoryNameValidatorInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Category\CategoryParentValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Category\CategoryParentValidatorInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Category\CategoryStoreValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Category\CategoryStoreValidatorInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Category\CategoryUrlValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Category\CategoryUrlValidatorInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Category\CategoryValidationResultBuilder;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Category\CategoryValidationResultBuilderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Category\CategoryValueFormatValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Category\CategoryValueFormatValidatorInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductAbstractReferenceValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductCategoryValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductClassValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductCoreValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductImageValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductMerchantValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductRowValidatorInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductShipmentTypeValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductStockValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductStoreValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductUrlValidator;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Writer\Category\CategoryExtraParentNodeWriter;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Writer\Category\CategoryExtraParentNodeWriterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Writer\Category\CategoryNodeWriter;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Writer\Category\CategoryNodeWriterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Writer\Category\CategoryTreeWriter;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Writer\Category\CategoryTreeWriterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Writer\Category\CategoryUrlWriter;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Writer\Category\CategoryUrlWriterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Writer\Category\CategoryWriter;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Writer\Category\CategoryWriterInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Writer\Product\PriceProductStoreWriter;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Writer\Product\PriceProductStoreWriterInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\Expander\ProductAttributeVisibilityExpander;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\Expander\ProductAttributeVisibilityExpanderInterface;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\Export\DataProvider\ProductCsvExportDataProvider;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\Export\PlaceholderProvider\ProductCsvExportPlaceholderProvider;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ExportStep\ProductCsv\ProductCsvCategoryExportStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ExportStep\ProductCsv\ProductCsvCoreExportStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ExportStep\ProductCsv\ProductCsvImageExportStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ExportStep\ProductCsv\ProductCsvLocalizedAttributesExportStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ExportStep\ProductCsv\ProductCsvMerchantExportStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ExportStep\ProductCsv\ProductCsvPriceExportStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ExportStep\ProductCsv\ProductCsvShipmentTypeExportStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ExportStep\ProductCsv\ProductCsvStockExportStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ExportStep\ProductCsv\ProductCsvStoreExportStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ExportStep\ProductCsv\ProductCsvUrlExportStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportAbstractLocalizedAttributesStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportAbstractStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportAbstractStoreStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportAvailabilityUpdater;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportAvailabilityUpdaterInterface;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportCategoryStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportClassStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportConcreteLocalizedAttributesStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportConcreteStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportImageStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportMerchantStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportPriceStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportPriceStoreStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportSearchStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportShipmentTypeStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportStockStep;
-use SprykerFeature\Zed\ProductExperienceManagement\Business\ImportStep\ProductCsvImport\ProductCsvImportUrlStep;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\PriceFormat\PriceAmountFormatter;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\PriceFormat\PriceAmountFormatterInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\Sales\CustomerItemNumberOrderSearchQueryExpander;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\Sales\CustomerItemNumberOrderSearchQueryExpanderInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\Sales\SalesOrderCustomerItemNumberExpander;
@@ -162,7 +234,7 @@ class ProductExperienceManagementBusinessFactory extends AbstractBusinessFactory
 
     public function createExportPlaceholderProvider(): ColumnPlaceholderProviderInterface
     {
-        return new ProductCsvExportPlaceholderProvider(
+        return new ProductExportPlaceholderProvider(
             $this->getStoreFacade(),
             $this->getLocaleFacade(),
             $this->getPriceProductFacade(),
@@ -170,182 +242,582 @@ class ProductExperienceManagementBusinessFactory extends AbstractBusinessFactory
         );
     }
 
-    public function createProductCsvExportDataProvider(): ProductCsvExportDataProvider
+    public function createProductExportDataProvider(): ProductExportDataProvider
     {
-        return new ProductCsvExportDataProvider();
+        return new ProductExportDataProvider();
     }
 
     /**
      * @return array<\Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ExportStepInterface>
      */
-    public function createProductCsvExportSteps(): array
+    public function createProductExportSteps(): array
     {
         return [
-            $this->createProductCsvCoreExportStep(),
-            $this->createProductCsvStoreExportStep(),
-            $this->createProductCsvCategoryExportStep(),
-            $this->createProductCsvMerchantExportStep(),
-            $this->createProductCsvLocalizedAttributesExportStep(),
-            $this->createProductCsvUrlExportStep(),
-            $this->createProductCsvPriceExportStep(),
-            $this->createProductCsvStockExportStep(),
-            $this->createProductCsvShipmentTypeExportStep(),
-            $this->createProductCsvImageExportStep(),
+            $this->createProductCoreExportStep(),
+            $this->createProductStoreExportStep(),
+            $this->createProductCategoryExportStep(),
+            $this->createProductMerchantExportStep(),
+            $this->createProductLocalizedAttributesExportStep(),
+            $this->createProductUrlExportStep(),
+            $this->createProductPriceExportStep(),
+            $this->createProductStockExportStep(),
+            $this->createProductShipmentTypeExportStep(),
+            $this->createProductImageExportStep(),
         ];
     }
 
-    public function createProductCsvCoreExportStep(): ExportStepInterface
+    /**
+     * @return array<\Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ExportStepInterface>
+     */
+    public function createSimpleProductExportSteps(): array
     {
-        return new ProductCsvCoreExportStep();
+        return [
+            $this->createProductCoreExportStep(),
+            $this->createProductStoreExportStep(),
+            $this->createProductCategoryExportStep(),
+            $this->createProductMerchantExportStep(),
+            $this->createProductLocalizedAttributesExportStep(),
+            $this->createProductUrlExportStep(),
+            $this->createProductPriceExportStep(),
+            $this->createProductStockExportStep(),
+            $this->createProductShipmentTypeExportStep(),
+            $this->createProductImageExportStep(),
+            $this->createSimpleProductCollapseExportStep(),
+        ];
     }
 
-    public function createProductCsvStoreExportStep(): ExportStepInterface
+    public function createSimpleProductExportDataProvider(): ExportDataProviderInterface
     {
-        return new ProductCsvStoreExportStep();
+        return new SimpleProductExportDataProvider();
     }
 
-    public function createProductCsvCategoryExportStep(): ExportStepInterface
+    public function createSimpleProductCollapseExportStep(): ExportStepInterface
     {
-        return new ProductCsvCategoryExportStep();
+        return new SimpleProductCollapseExportStep();
     }
 
-    public function createProductCsvMerchantExportStep(): ExportStepInterface
+    public function createProductCoreExportStep(): ExportStepInterface
     {
-        return new ProductCsvMerchantExportStep();
+        return new ProductCoreExportStep();
     }
 
-    public function createProductCsvLocalizedAttributesExportStep(): ExportStepInterface
+    public function createProductStoreExportStep(): ExportStepInterface
     {
-        return new ProductCsvLocalizedAttributesExportStep($this->getUtilEncodingService());
+        return new ProductStoreExportStep();
     }
 
-    public function createProductCsvUrlExportStep(): ExportStepInterface
+    public function createProductCategoryExportStep(): ExportStepInterface
     {
-        return new ProductCsvUrlExportStep();
+        return new ProductCategoryExportStep();
     }
 
-    public function createProductCsvPriceExportStep(): ExportStepInterface
+    public function createProductMerchantExportStep(): ExportStepInterface
     {
-        return new ProductCsvPriceExportStep();
+        return new ProductMerchantExportStep();
     }
 
-    public function createProductCsvStockExportStep(): ExportStepInterface
+    public function createProductLocalizedAttributesExportStep(): ExportStepInterface
     {
-        return new ProductCsvStockExportStep();
+        return new ProductLocalizedAttributesExportStep($this->getUtilEncodingService());
     }
 
-    public function createProductCsvShipmentTypeExportStep(): ExportStepInterface
+    public function createProductUrlExportStep(): ExportStepInterface
     {
-        return new ProductCsvShipmentTypeExportStep();
+        return new ProductUrlExportStep();
     }
 
-    public function createProductCsvImageExportStep(): ExportStepInterface
+    public function createProductPriceExportStep(): ExportStepInterface
     {
-        return new ProductCsvImageExportStep();
+        return new ProductPriceExportStep(
+            $this->createPriceAmountFormatter(),
+            $this->getCurrencyFacade(),
+        );
+    }
+
+    public function createProductStockExportStep(): ExportStepInterface
+    {
+        return new ProductStockExportStep();
+    }
+
+    public function createProductShipmentTypeExportStep(): ExportStepInterface
+    {
+        return new ProductShipmentTypeExportStep();
+    }
+
+    public function createProductImageExportStep(): ExportStepInterface
+    {
+        return new ProductImageExportStep();
     }
 
     /**
      * @return array<\Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ImportStepInterface>
      */
-    public function createProductCsvImportSteps(): array
+    public function createProductImportSteps(): array
     {
         return [
-            $this->createProductCsvImportAbstractStep(),
-            $this->createProductCsvImportConcreteStep(),
-            $this->createProductCsvImportAbstractLocalizedAttributesStep(),
-            $this->createProductCsvImportConcreteLocalizedAttributesStep(),
-            $this->createProductCsvImportAbstractStoreStep(),
-            $this->createProductCsvImportUrlStep(),
-            $this->createProductCsvImportPriceStep(),
-            $this->createProductCsvImportPriceStoreStep(),
-            $this->createProductCsvImportStockStep(),
-            $this->createProductCsvImportSearchStep(),
-            $this->createProductCsvImportImageStep(),
-            $this->createProductCsvImportShipmentTypeStep(),
-            $this->createProductCsvImportClassStep(),
-            $this->createProductCsvImportCategoryStep(),
-            $this->createProductCsvImportMerchantStep(),
+            $this->createProductPriceValidationStep(),
+            $this->createProductValidationStep(),
+            $this->createProductAbstractStep(),
+            $this->createProductConcreteStep(),
+            $this->createProductAbstractLocalizedAttributesStep(),
+            $this->createProductConcreteLocalizedAttributesStep(),
+            $this->createProductAbstractStoreStep(),
+            $this->createProductUrlStep(),
+            $this->createProductAbstractPriceStep(),
+            $this->createProductConcretePriceStep(),
+            $this->createProductAbstractPriceStoreStep(),
+            $this->createProductConcretePriceStoreStep(),
+            $this->createProductStockStep(),
+            $this->createProductSearchStep(),
+            $this->createProductAbstractImageStep(),
+            $this->createProductConcreteImageStep(),
+            $this->createProductShipmentTypeStep(),
+            $this->createProductClassStep(),
+            $this->createProductCategoryStep(),
+            $this->createProductMerchantStep(),
         ];
     }
 
-    public function createProductCsvImportAbstractStep(): ProductCsvImportAbstractStep
+    /**
+     * @return array<\Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ImportStepInterface>
+     */
+    public function createSimpleProductImportSteps(): array
     {
-        return new ProductCsvImportAbstractStep($this->getUtilEncodingService(), $this->getProductApprovalFacade());
+        return [
+            $this->createSimpleProductValidationStep(),
+            $this->createProductPriceValidationStep(),
+            $this->createProductValidationStep(),
+            $this->createProductAbstractStep(),
+            $this->createProductConcreteStep(),
+            $this->createProductAbstractLocalizedAttributesStep(),
+            $this->createProductConcreteLocalizedAttributesStep(),
+            $this->createProductAbstractStoreStep(),
+            $this->createProductUrlStep(),
+            $this->createProductAbstractPriceStep(),
+            $this->createProductConcretePriceStep(),
+            $this->createProductAbstractPriceStoreStep(),
+            $this->createProductConcretePriceStoreStep(),
+            $this->createProductStockStep(),
+            $this->createProductSearchStep(),
+            $this->createProductAbstractImageStep(),
+            $this->createProductConcreteImageStep(),
+            $this->createProductShipmentTypeStep(),
+            $this->createProductClassStep(),
+            $this->createProductCategoryStep(),
+            $this->createProductMerchantStep(),
+        ];
     }
 
-    public function createProductCsvImportConcreteStep(): ImportStepInterface
+    public function createSimpleProductValidationStep(): ImportStepInterface
     {
-        return new ProductCsvImportConcreteStep($this->getConfig(), $this->getUtilEncodingService());
+        return new SimpleProductValidationStep();
     }
 
-    public function createProductCsvImportAbstractLocalizedAttributesStep(): ImportStepInterface
+    public function createProductAbstractStep(): ProductAbstractStep
     {
-        return new ProductCsvImportAbstractLocalizedAttributesStep($this->getUtilEncodingService());
+        return new ProductAbstractStep($this->getUtilEncodingService());
     }
 
-    public function createProductCsvImportConcreteLocalizedAttributesStep(): ImportStepInterface
+    public function createProductValidationStep(): ImportStepInterface
     {
-        return new ProductCsvImportConcreteLocalizedAttributesStep($this->getUtilEncodingService());
+        return new ProductValidationStep(
+            $this->getProductRowValidators(),
+            $this->getProductBatchValidators(),
+        );
     }
 
-    public function createProductCsvImportAbstractStoreStep(): ImportStepInterface
+    /**
+     * @return array<\SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductRowValidatorInterface>
+     */
+    public function getProductRowValidators(): array
     {
-        return new ProductCsvImportAbstractStoreStep();
+        return [
+            $this->createProductCoreValidator(),
+            $this->createProductStoreValidator(),
+            $this->createProductStockValidator(),
+            $this->createProductImageValidator(),
+            $this->createProductShipmentTypeValidator(),
+            $this->createProductClassValidator(),
+            $this->createProductCategoryValidator(),
+            $this->createProductMerchantValidator(),
+        ];
     }
 
-    public function createProductCsvImportUrlStep(): ImportStepInterface
+    /**
+     * @return array<\SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Validator\Product\ProductRowValidatorInterface>
+     */
+    public function getProductBatchValidators(): array
     {
-        return new ProductCsvImportUrlStep($this->getProductFacade());
+        return [
+            $this->createProductUrlValidator(),
+            $this->createProductAbstractReferenceValidator(),
+        ];
     }
 
-    public function createProductCsvImportPriceStep(): ImportStepInterface
+    public function createProductCoreValidator(): ProductRowValidatorInterface
     {
-        return new ProductCsvImportPriceStep();
+        return new ProductCoreValidator($this->createProductRowReader(), $this->getProductApprovalFacade(), $this->getConfig());
     }
 
-    public function createProductCsvImportPriceStoreStep(): ImportStepInterface
+    public function createProductStoreValidator(): ProductRowValidatorInterface
     {
-        return new ProductCsvImportPriceStoreStep();
+        return new ProductStoreValidator($this->createProductRowReader());
     }
 
-    public function createProductCsvImportStockStep(): ImportStepInterface
+    public function createProductUrlValidator(): ProductRowValidatorInterface
     {
-        return new ProductCsvImportStockStep($this->createProductCsvImportAvailabilityUpdater());
+        return new ProductUrlValidator($this->createProductRowReader());
     }
 
-    public function createProductCsvImportAvailabilityUpdater(): ProductCsvImportAvailabilityUpdaterInterface
+    public function createProductStockValidator(): ProductRowValidatorInterface
     {
-        return new ProductCsvImportAvailabilityUpdater($this->getStoreFacade(), $this->getStockFacade());
+        return new ProductStockValidator($this->createProductRowReader());
     }
 
-    public function createProductCsvImportSearchStep(): ImportStepInterface
+    public function createProductImageValidator(): ProductRowValidatorInterface
     {
-        return new ProductCsvImportSearchStep();
+        return new ProductImageValidator($this->createProductRowReader());
     }
 
-    public function createProductCsvImportImageStep(): ImportStepInterface
+    public function createProductShipmentTypeValidator(): ProductRowValidatorInterface
     {
-        return new ProductCsvImportImageStep();
+        return new ProductShipmentTypeValidator($this->createProductRowReader());
     }
 
-    public function createProductCsvImportShipmentTypeStep(): ImportStepInterface
+    public function createProductClassValidator(): ProductRowValidatorInterface
     {
-        return new ProductCsvImportShipmentTypeStep();
+        return new ProductClassValidator($this->createProductRowReader());
     }
 
-    public function createProductCsvImportClassStep(): ImportStepInterface
+    public function createProductCategoryValidator(): ProductRowValidatorInterface
     {
-        return new ProductCsvImportClassStep();
+        return new ProductCategoryValidator($this->createProductRowReader());
     }
 
-    public function createProductCsvImportCategoryStep(): ImportStepInterface
+    public function createProductMerchantValidator(): ProductRowValidatorInterface
     {
-        return new ProductCsvImportCategoryStep();
+        return new ProductMerchantValidator($this->createProductRowReader());
     }
 
-    public function createProductCsvImportMerchantStep(): ImportStepInterface
+    public function createProductAbstractReferenceValidator(): ProductRowValidatorInterface
     {
-        return new ProductCsvImportMerchantStep();
+        return new ProductAbstractReferenceValidator($this->createProductRowReader());
+    }
+
+    public function createProductRowReader(): ProductRowReaderInterface
+    {
+        return new ProductRowReader();
+    }
+
+    public function createProductConcreteStep(): ImportStepInterface
+    {
+        return new ProductConcreteStep($this->getConfig(), $this->getUtilEncodingService());
+    }
+
+    public function createProductAbstractLocalizedAttributesStep(): ImportStepInterface
+    {
+        return new ProductAbstractLocalizedAttributesStep($this->getUtilEncodingService());
+    }
+
+    public function createProductConcreteLocalizedAttributesStep(): ImportStepInterface
+    {
+        return new ProductConcreteLocalizedAttributesStep($this->getUtilEncodingService());
+    }
+
+    public function createProductAbstractStoreStep(): ImportStepInterface
+    {
+        return new ProductAbstractStoreStep($this->createProductRowReader());
+    }
+
+    public function createProductUrlStep(): ImportStepInterface
+    {
+        return new ProductUrlStep($this->getProductFacade(), $this->createProductRowReader());
+    }
+
+    public function createProductAbstractPriceStep(): ImportStepInterface
+    {
+        return new ProductAbstractPriceStep();
+    }
+
+    public function createProductConcretePriceStep(): ImportStepInterface
+    {
+        return new ProductConcretePriceStep();
+    }
+
+    public function createProductPriceValidationStep(): ImportStepInterface
+    {
+        return new ProductPriceValidationStep(
+            $this->createPriceAmountFormatter(),
+            $this->getStoreFacade(),
+            $this->getCurrencyFacade(),
+        );
+    }
+
+    public function createProductAbstractPriceStoreStep(): ImportStepInterface
+    {
+        return new ProductAbstractPriceStoreStep(
+            $this->createPriceGroupReader(),
+            $this->createPriceProductStoreWriter(),
+        );
+    }
+
+    public function createProductConcretePriceStoreStep(): ImportStepInterface
+    {
+        return new ProductConcretePriceStoreStep(
+            $this->createPriceGroupReader(),
+            $this->createPriceProductStoreWriter(),
+        );
+    }
+
+    public function createPriceGroupReader(): PriceGroupReaderInterface
+    {
+        return new PriceGroupReader();
+    }
+
+    public function createPriceProductStoreWriter(): PriceProductStoreWriterInterface
+    {
+        return new PriceProductStoreWriter(
+            $this->createPriceAmountFormatter(),
+            $this->getCurrencyFacade(),
+        );
+    }
+
+    public function createPriceAmountFormatter(): PriceAmountFormatterInterface
+    {
+        return new PriceAmountFormatter($this->getConfig());
+    }
+
+    public function createProductStockStep(): ImportStepInterface
+    {
+        return new ProductStockStep($this->createProductAvailabilityUpdater(), $this->createProductRowReader());
+    }
+
+    public function createProductAvailabilityUpdater(): ProductAvailabilityUpdaterInterface
+    {
+        return new ProductAvailabilityUpdater($this->getStoreFacade(), $this->getStockFacade());
+    }
+
+    public function createProductSearchStep(): ImportStepInterface
+    {
+        return new ProductSearchStep();
+    }
+
+    public function createProductAbstractImageStep(): ImportStepInterface
+    {
+        return new ProductAbstractImageStep($this->createProductImageSetReader(), $this->createProductRowReader());
+    }
+
+    public function createProductConcreteImageStep(): ImportStepInterface
+    {
+        return new ProductConcreteImageStep($this->createProductImageSetReader(), $this->createProductRowReader());
+    }
+
+    public function createProductShipmentTypeStep(): ImportStepInterface
+    {
+        return new ProductShipmentTypeStep($this->createProductRowReader());
+    }
+
+    public function createProductClassStep(): ImportStepInterface
+    {
+        return new ProductClassStep($this->createProductRowReader());
+    }
+
+    public function createProductCategoryStep(): ImportStepInterface
+    {
+        return new ProductCategoryStep($this->createProductRowReader());
+    }
+
+    public function createProductMerchantStep(): ImportStepInterface
+    {
+        return new ProductMerchantStep();
+    }
+
+    /**
+     * @return array<\Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ImportStepInterface>
+     */
+    public function createCategoryImportSteps(): array
+    {
+        return [
+            $this->createCategoryValidationStep(),
+            $this->createCategoryWriteStep(),
+            $this->createCategoryImageStep(),
+        ];
+    }
+
+    public function createCategoryValidationStep(): ImportStepInterface
+    {
+        return new CategoryValidationStep(
+            $this->createCategoryReader(),
+            $this->createCategoryTreeReader(),
+            $this->createCategoryParentValidator(),
+            $this->createCategoryStoreValidator(),
+            $this->createCategoryValueFormatValidator(),
+            $this->createCategoryNameValidator(),
+            $this->createCategoryValidationResultBuilder(),
+            $this->createCategoryRowReader(),
+            $this->createCategoryTreeResolver(),
+            $this->createCategoryStoreResolver(),
+        );
+    }
+
+    public function createCategoryWriteStep(): ImportStepInterface
+    {
+        return new CategoryWriteStep(
+            $this->createCategoryReader(),
+            $this->createCategoryRowReader(),
+            $this->createCategoryWriter(),
+        );
+    }
+
+    public function createCategoryImageStep(): ImportStepInterface
+    {
+        return new CategoryImageStep(
+            $this->createCategoryReader(),
+            $this->createCategoryRowReader(),
+        );
+    }
+
+    public function createCategoryWriter(): CategoryWriterInterface
+    {
+        return new CategoryWriter(
+            $this->createCategoryNodeWriter(),
+            $this->createCategoryUrlValidator(),
+            $this->createCategoryRowReader(),
+            $this->createCategoryTreeResolver(),
+            $this->createCategoryStoreResolver(),
+            $this->createCategoryPublishEventExpander(),
+        );
+    }
+
+    public function createCategoryNodeWriter(): CategoryNodeWriterInterface
+    {
+        return new CategoryNodeWriter(
+            $this->createCategoryTreeWriter(),
+            $this->createCategoryExtraParentNodeWriter(),
+            $this->createCategoryTreeReader(),
+            $this->createCategoryUrlWriter(),
+            $this->createCategoryPublishEventExpander(),
+        );
+    }
+
+    public function createCategoryTreeWriter(): CategoryTreeWriterInterface
+    {
+        return new CategoryTreeWriter($this->createCategoryTreeReader());
+    }
+
+    public function createCategoryExtraParentNodeWriter(): CategoryExtraParentNodeWriterInterface
+    {
+        return new CategoryExtraParentNodeWriter(
+            $this->createCategoryTreeWriter(),
+            $this->createCategoryTreeReader(),
+            $this->createCategoryPublishEventExpander(),
+        );
+    }
+
+    public function createCategoryPublishEventExpander(): CategoryPublishEventExpanderInterface
+    {
+        return new CategoryPublishEventExpander();
+    }
+
+    public function createCategoryUrlValidator(): CategoryUrlValidatorInterface
+    {
+        return new CategoryUrlValidator($this->createCategoryUrlPathBuilder(), $this->createCategoryTreeReader());
+    }
+
+    public function createCategoryUrlWriter(): CategoryUrlWriterInterface
+    {
+        return new CategoryUrlWriter($this->createCategoryUrlPathBuilder(), $this->createCategoryTreeReader(), $this->createCategoryPublishEventExpander());
+    }
+
+    public function createCategoryUrlPathBuilder(): CategoryUrlPathBuilderInterface
+    {
+        return new CategoryUrlPathBuilder($this->getConfig(), $this->createCategoryTreeReader());
+    }
+
+    public function createProductImageSetReader(): ProductImageSetReaderInterface
+    {
+        return new ProductImageSetReader();
+    }
+
+    public function createCategoryReader(): CategoryReaderInterface
+    {
+        return new CategoryReader();
+    }
+
+    public function createCategoryTreeReader(): CategoryTreeReaderInterface
+    {
+        return new CategoryTreeReader();
+    }
+
+    public function createCategoryParentValidator(): CategoryParentValidatorInterface
+    {
+        return new CategoryParentValidator($this->createCategoryRowReader(), $this->createCategoryTreeResolver(), $this->createCategoryValidationResultBuilder());
+    }
+
+    public function createCategoryStoreValidator(): CategoryStoreValidatorInterface
+    {
+        return new CategoryStoreValidator($this->createCategoryRowReader(), $this->createCategoryTreeResolver(), $this->createCategoryStoreResolver(), $this->createCategoryValidationResultBuilder());
+    }
+
+    public function createCategoryValueFormatValidator(): CategoryValueFormatValidatorInterface
+    {
+        return new CategoryValueFormatValidator($this->createCategoryRowReader(), $this->createCategoryValidationResultBuilder());
+    }
+
+    public function createCategoryNameValidator(): CategoryNameValidatorInterface
+    {
+        return new CategoryNameValidator($this->createCategoryRowReader(), $this->createCategoryTreeResolver(), $this->createCategoryValidationResultBuilder());
+    }
+
+    public function createCategoryValidationResultBuilder(): CategoryValidationResultBuilderInterface
+    {
+        return new CategoryValidationResultBuilder();
+    }
+
+    public function createCategoryRowReader(): CategoryRowReaderInterface
+    {
+        return new CategoryRowReader();
+    }
+
+    public function createCategoryTreeResolver(): CategoryTreeResolverInterface
+    {
+        return new CategoryTreeResolver($this->createCategoryRowReader());
+    }
+
+    public function createCategoryStoreResolver(): CategoryStoreResolverInterface
+    {
+        return new CategoryStoreResolver($this->createCategoryRowReader());
+    }
+
+    public function createCategoryPlaceholderProvider(): ColumnPlaceholderProviderInterface
+    {
+        return new CategoryPlaceholderProvider($this->getLocaleFacade());
+    }
+
+    /**
+     * @return array<\Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ExportStepInterface>
+     */
+    public function createCategoryExportSteps(): array
+    {
+        return [
+            $this->createCategoryCoreExportStep(),
+            $this->createCategoryImageExportStep(),
+        ];
+    }
+
+    public function createCategoryCoreExportStep(): ExportStepInterface
+    {
+        return new CategoryCoreExportStep($this->createCategoryReader());
+    }
+
+    public function createCategoryImageExportStep(): ExportStepInterface
+    {
+        return new CategoryImageExportStep();
+    }
+
+    public function createCategoryExportDataProvider(): ExportDataProviderInterface
+    {
+        return new CategoryExportDataProvider();
     }
 
     public function createProductAttributeStorageWriter(): ProductAttributeStorageWriterInterface
@@ -400,11 +872,6 @@ class ProductExperienceManagementBusinessFactory extends AbstractBusinessFactory
     public function getProductCategoryFacade(): ProductCategoryFacadeInterface
     {
         return $this->getProvidedDependency(ProductExperienceManagementDependencyProvider::FACADE_PRODUCT_CATEGORY);
-    }
-
-    public function getCategoryFacade(): CategoryFacadeInterface
-    {
-        return $this->getProvidedDependency(ProductExperienceManagementDependencyProvider::FACADE_CATEGORY);
     }
 
     public function getShipmentTypeFacade(): ShipmentTypeFacadeInterface

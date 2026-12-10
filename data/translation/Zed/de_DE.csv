@@ -2,6 +2,15 @@
 "Display At","Anzeigen bei"
 Key,Schlüssel
 Value,Wert
+Prices,Preise
+"Price format",Preisformat
+"Decimal point",Dezimalpunkt
+"Decimal comma",Dezimalkomma
+"Cents, no separator","Cent, ohne Trennzeichen"
+"How prices are written in the CSV files this job receives.","Wie Preise in den CSV-Dateien geschrieben sind, die dieser Job erhält."
+"e.g. 1250.50","z. B. 1250.50"
+"e.g. 1250,50","z. B. 1250,50"
+"e.g. 125050","z. B. 125050"
 "You can save max. %limit% item numbers.","Sie können max. %limit% Kundenartikelnummern speichern."
 "This item number is already used for another product.","Diese Kundenartikelnummer ist bereits einem anderen Produkt zugeordnet."
 "This product already has an item number.","Dieses Produkt hat bereits eine Kundenartikelnummer."

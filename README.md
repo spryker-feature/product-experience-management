@@ -14,6 +14,7 @@ Key features:
 - Storage publishing and synchronization of attribute visibility data
 - Storefront widgets rendering attributes as badges (PLP/Cart) or structured data (PDP)
 - Batch attribute preloading for optimal performance on listing pages
+- CSV import and export job types `products-csv-import`, `simple-product-csv-import` and `category-csv-import` for the DataExchange engine
 
 ## Installation
 
