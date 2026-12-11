@@ -20,51 +20,6 @@ class CategoryTreeResolver implements CategoryTreeResolverInterface
     {
     }
 
-    /**
-     * @param array<int, array<string, string>> $rows
-     * @param array<string, \Generated\Shared\Transfer\CategoryTransfer> $categoriesIndexedByKey
-     *
-     * @return array<int>
-     */
-    public function collectParentCategoryNodeIds(array $rows, array $categoriesIndexedByKey): array
-    {
-        $parentCategoryNodeIds = [];
-
-        foreach ($rows as $row) {
-            $lowerCaseParentKey = $this->categoryRowReader->lowerCaseCategoryKey($this->categoryRowReader->getCellValue($row, CategoryDataSetInterface::COLUMN_PARENT_CATEGORY_CODE));
-            $categoryTransfer = $categoriesIndexedByKey[$this->categoryRowReader->lowerCaseCategoryKey($this->categoryRowReader->getCellValue($row, CategoryDataSetInterface::COLUMN_CATEGORY_CODE))] ?? null;
-            $idParentCategoryNode = $lowerCaseParentKey === ''
-                ? $categoryTransfer?->getParentCategoryNode()?->getIdCategoryNode()
-                : $this->findMainNode($categoriesIndexedByKey[$lowerCaseParentKey] ?? null)?->getIdCategoryNode();
-
-            if ($idParentCategoryNode !== null) {
-                $parentCategoryNodeIds[$idParentCategoryNode] = $idParentCategoryNode;
-            }
-        }
-
-        return array_values($parentCategoryNodeIds);
-    }
-
-    /**
-     * @param array<string, \Generated\Shared\Transfer\CategoryTransfer> $categoriesIndexedByKey
-     *
-     * @return array<int>
-     */
-    public function collectMainNodeIds(array $categoriesIndexedByKey): array
-    {
-        $categoryNodeIds = [];
-
-        foreach ($categoriesIndexedByKey as $categoryTransfer) {
-            $idCategoryNode = $this->findMainNode($categoryTransfer)?->getIdCategoryNode();
-
-            if ($idCategoryNode !== null) {
-                $categoryNodeIds[] = $idCategoryNode;
-            }
-        }
-
-        return $categoryNodeIds;
-    }
-
     public function findMainNode(?CategoryTransfer $categoryTransfer): ?NodeTransfer
     {
         return $categoryTransfer?->getCategoryNode();

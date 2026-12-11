@@ -124,6 +124,8 @@ use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\Placehold
 use SprykerFeature\Zed\ProductExperienceManagement\Business\DataExport\PlaceholderProvider\Product\ProductExportPlaceholderProvider;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Builder\Category\CategoryUrlPathBuilder;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Builder\Category\CategoryUrlPathBuilderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Builder\Category\CategoryValidRowBuilder;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Builder\Category\CategoryValidRowBuilderInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Expander\Category\CategoryPublishEventExpander;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Expander\Category\CategoryPublishEventExpanderInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Category\CategoryImageStep;
@@ -158,6 +160,8 @@ use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Ca
 use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Category\CategoryRowReaderInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Category\CategoryTreeReader;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Category\CategoryTreeReaderInterface;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Category\CategoryValidationBatchReader;
+use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Category\CategoryValidationBatchReaderInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Product\PriceGroupReader;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Product\PriceGroupReaderInterface;
 use SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\Reader\Product\ProductImageSetReader;
@@ -649,12 +653,29 @@ class ProductExperienceManagementBusinessFactory extends AbstractBusinessFactory
     {
         return new CategoryValidationStep(
             $this->createCategoryReader(),
-            $this->createCategoryTreeReader(),
+            $this->createCategoryValidationBatchReader(),
             $this->createCategoryParentValidator(),
             $this->createCategoryStoreValidator(),
             $this->createCategoryValueFormatValidator(),
             $this->createCategoryNameValidator(),
             $this->createCategoryValidationResultBuilder(),
+            $this->createCategoryRowReader(),
+            $this->createCategoryValidRowBuilder(),
+        );
+    }
+
+    public function createCategoryValidationBatchReader(): CategoryValidationBatchReaderInterface
+    {
+        return new CategoryValidationBatchReader(
+            $this->createCategoryReader(),
+            $this->createCategoryTreeReader(),
+            $this->createCategoryRowReader(),
+        );
+    }
+
+    public function createCategoryValidRowBuilder(): CategoryValidRowBuilderInterface
+    {
+        return new CategoryValidRowBuilder(
             $this->createCategoryRowReader(),
             $this->createCategoryTreeResolver(),
             $this->createCategoryStoreResolver(),

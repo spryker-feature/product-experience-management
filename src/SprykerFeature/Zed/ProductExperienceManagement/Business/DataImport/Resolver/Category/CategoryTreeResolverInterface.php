@@ -14,21 +14,6 @@ use Generated\Shared\Transfer\NodeTransfer;
 
 interface CategoryTreeResolverInterface
 {
-    /**
-     * @param array<int, array<string, string>> $rows
-     * @param array<string, \Generated\Shared\Transfer\CategoryTransfer> $categoriesIndexedByKey
-     *
-     * @return array<int>
-     */
-    public function collectParentCategoryNodeIds(array $rows, array $categoriesIndexedByKey): array;
-
-    /**
-     * @param array<string, \Generated\Shared\Transfer\CategoryTransfer> $categoriesIndexedByKey
-     *
-     * @return array<int>
-     */
-    public function collectMainNodeIds(array $categoriesIndexedByKey): array;
-
     public function findMainNode(?CategoryTransfer $categoryTransfer): ?NodeTransfer;
 
     /**
