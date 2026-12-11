@@ -214,6 +214,15 @@ class CustomerItemNumberTableTest extends Unit
         );
     }
 
+    public function testListLeavesTheChoiceOfTheSimplePaginationToTheProject(): void
+    {
+        // Act
+        $isSimplePaginationEnabled = $this->createTable()->getConfiguredTable()->isSimplePaginationEnabled();
+
+        // Assert
+        $this->assertNull($isSimplePaginationEnabled);
+    }
+
     public function testSearchAlsoCoversTheCustomerNameAndEmailAtCustomerOwnerLevel(): void
     {
         // Act

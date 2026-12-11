@@ -136,12 +136,6 @@ class CustomerItemNumberTable extends AbstractTable
 
         $config->setDefaultSortField(SpyCustomerItemNumberTableMap::COL_UPDATED_AT, TableConfiguration::SORT_DESC);
 
-        // The free-text search runs `LIKE '%term%'` over the join of the item numbers with the company, the
-        // product and its localized attributes, which no index can serve. Counting that result set twice per
-        // request — once unfiltered, once filtered — doubles the cost of every search for a number nobody
-        // reads. Simple pagination drops both counts and pages with "next"/"previous" instead.
-        $config->setUseSimplePagination(true);
-
         return $config;
     }
 
