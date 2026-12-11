@@ -19,7 +19,7 @@ use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ImportStepInterface;
 use SprykerFeature\Shared\ProductExperienceManagement\ProductExperienceManagementConfig;
 
 /**
- * @SuppressWarnings(PHPMD.NumberOfChildren)
+ * @SuppressWarnings("PHPMD.NumberOfChildren")
  */
 abstract class AbstractProductImportStep implements ImportStepInterface, CacheResettableImportStepInterface
 {
